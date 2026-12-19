@@ -53,10 +53,12 @@
     }
     @media screen {
       .exam-table-wrapper { display: none; }
+      .print-only { display: none; }
     }
     @media print {
       .no-print { display: none !important; }
       .exam-table-wrapper { display: block; }
+      .print-only { display: block; }
       .exam-table-wrapper.empty { display: none; }
       body { background: #ffffff !important; color: #000 !important; font-size: 11pt; }
       .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
@@ -77,14 +79,14 @@
 
   <!-- Top Header -->
   <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 text-white shadow-lg no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 text-gold-400 text-xs font-semibold tracking-wider uppercase mb-1">
             <i class="fa-solid fa-shield-halved"></i>
             <span>Financial Compliance & Self-Assessment System</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
             115年度上半年證券商及期貨商法令遵循自評測驗系統
           </h1>
           <p class="text-slate-300 text-sm mt-1">
@@ -103,64 +105,23 @@
         </div>
       </div>
 
-      <!-- KPI Dashboard -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6">
-        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
-          <div class="text-slate-300 text-xs flex items-center justify-between">
-            <span>總法規數</span>
-            <i class="fa-solid fa-book-bookmark text-gold-400"></i>
-          </div>
-          <div id="stat-total" class="text-2xl font-bold mt-1">147</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
-          <div class="text-slate-300 text-xs flex items-center justify-between">
-            <span>是非題數</span>
-            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-          </div>
-          <div id="stat-tf" class="text-2xl font-bold mt-1">0</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
-          <div class="text-slate-300 text-xs flex items-center justify-between">
-            <span>選擇題數</span>
-            <i class="fa-solid fa-list-check text-sky-400"></i>
-          </div>
-          <div id="stat-mc" class="text-2xl font-bold mt-1">0</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
-          <div class="text-slate-300 text-xs flex items-center justify-between">
-            <span>情境實例題</span>
-            <i class="fa-solid fa-briefcase text-amber-400"></i>
-          </div>
-          <div id="stat-scenario" class="text-2xl font-bold mt-1 text-gold-400">0</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10 col-span-2 sm:col-span-1">
-          <div class="text-slate-300 text-xs flex items-center justify-between">
-            <span>作答進度 / 得分</span>
-            <i class="fa-solid fa-chart-simple text-purple-300"></i>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="stat-progress" class="text-xl font-bold">0/147</span>
-            <span id="stat-score" class="text-xs font-semibold text-gold-400"></span>
-          </div>
-        </div>
-      </div>
     </div>
   </header>
 
   <!-- Navigation Tabs -->
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex overflow-x-auto gap-1 py-2">
+      <div class="flex overflow-x-auto gap-1 py-1.5">
         <button onclick="switchTab('exam')" id="tab-exam"
-                class="tab-active px-4 py-2.5 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+                class="tab-active px-4 py-2 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
           <i class="fa-solid fa-file-pen"></i> 測驗卷檢視 / 線上作答
         </button>
         <button onclick="switchTab('import')" id="tab-import"
-                class="text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+                class="text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
           <i class="fa-solid fa-file-excel"></i> 匯入自評問卷 Excel
         </button>
         <button onclick="switchTab('regs')" id="tab-regs"
-                class="text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+                class="text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
           <i class="fa-solid fa-scale-balanced"></i> 法規查詢與對照表
         </button>
       </div>
@@ -168,11 +129,13 @@
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
 
     <!-- Toolbar (Shown on Exam & Regs tabs) -->
-    <div id="filter-toolbar" class="glass-card rounded-2xl p-4 mb-6 no-print">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div id="filter-toolbar" class="glass-card rounded-2xl px-4 py-2.5 mb-4 no-print flex items-start justify-between gap-3">
+      <details class="flex-1 min-w-0">
+        <summary class="cursor-pointer text-sm font-medium text-slate-700 py-1 select-none">工具（篩選／顯示答案／匯出／列印）</summary>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- Category Filter -->
           <select id="filter-category" onchange="applyFilters(true)"
@@ -209,10 +172,6 @@
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition border border-slate-300">
             <i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>
           </button>
-          <button onclick="gradeExam()"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
-            <i class="fa-solid fa-check-double text-gold-400"></i> 交卷批改
-          </button>
           <button onclick="exportToExcel()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shadow-sm">
             <i class="fa-solid fa-file-export"></i> 匯出 Excel
@@ -223,13 +182,18 @@
           </button>
         </div>
       </div>
+      </details>
+      <button onclick="gradeExam()"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
+        <i class="fa-solid fa-check-double text-gold-400"></i> 交卷批改
+      </button>
     </div>
 
     <!-- TAB 1: EXAM VIEW -->
-    <section id="section-exam" class="glass-card rounded-2xl p-6 sm:p-8 print-container">
+    <section id="section-exam" class="glass-card rounded-2xl p-5 sm:p-6 print-container">
       <!-- Official Exam Header matching Excel template -->
-      <div class="border-b-2 border-navy-900 pb-4 mb-6">
-        <div class="text-center">
+      <div class="border-b-2 border-navy-900 pb-3 mb-5">
+        <div class="text-center print-only">
           <h2 class="text-xl sm:text-2xl font-bold text-navy-900 tracking-wide">
             115年度上半年證券商及期貨商法令遵循自評測驗卷
           </h2>
@@ -237,8 +201,8 @@
             適用依據：115上半年法遵自評測驗-債務資本市場部-test 格式 ｜ 共 <span id="visible-q-count" class="font-bold text-navy-800">147</span> 題
           </p>
         </div>
-        <div class="flex flex-wrap justify-between items-center mt-4 text-sm font-medium text-slate-800 gap-3">
-          <div>單位：<span class="border-b border-slate-600 px-3 pb-0.5 font-bold">債務資本市場部</span></div>
+        <div class="flex flex-wrap justify-between items-center text-sm font-medium text-slate-800 gap-3">
+          <div class="print-only">單位：<span class="border-b border-slate-600 px-3 pb-0.5 font-bold">債務資本市場部</span></div>
           <div>受測人員：<input type="text" placeholder="請輸入姓名" class="border-b border-slate-600 px-2 py-0.5 bg-transparent focus:outline-none focus:border-navy-800 w-36 text-center" /></div>
           <div>測驗日期：<span id="exam-date" class="border-b border-slate-600 px-3 pb-0.5"></span></div>
           <div>得分：<span id="exam-score-box" class="border-b-2 border-navy-800 px-4 pb-0.5 font-bold text-red-700 text-base">____</span> 分</div>
@@ -266,7 +230,7 @@
 
       <!-- True/False Section (print only) -->
       <div id="tf-section-wrapper" class="exam-table-wrapper mb-10">
-        <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2.5 rounded-t-lg">
+        <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2 rounded-t-lg">
           <h3 class="font-bold text-base">一、是非題（對者請選 O，錯者請選 X）</h3>
           <span id="tf-count-badge" class="text-xs bg-gold-500 text-navy-900 px-2.5 py-0.5 rounded-full font-bold"></span>
         </div>
@@ -287,7 +251,7 @@
 
       <!-- Multiple Choice Section -->
       <div id="mc-section-wrapper" class="exam-table-wrapper page-break">
-        <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2.5 rounded-t-lg">
+        <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2 rounded-t-lg">
           <h3 class="font-bold text-base">二、選擇題（單選題，請選出最適合之答案）</h3>
           <span id="mc-count-badge" class="text-xs bg-gold-500 text-navy-900 px-2.5 py-0.5 rounded-full font-bold"></span>
         </div>
@@ -815,11 +779,6 @@
       const answered = questionBank.filter(x => x.userAns !== null).length;
 
       document.getElementById('header-total-count').textContent = total;
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-tf').textContent = tf;
-      document.getElementById('stat-mc').textContent = mc;
-      document.getElementById('stat-scenario').textContent = sc;
-      document.getElementById('stat-progress').textContent = `${answered}/${total}`;
     }
 
     function getFilteredData() {
@@ -1082,7 +1041,6 @@
       const correct = questionBank.filter(x => x.userAns === x.ans).length;
       const score = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-      document.getElementById('stat-score').textContent = `${score}分`;
       document.getElementById('exam-score-box').textContent = score;
       document.getElementById('banner-score').textContent = score;
       document.getElementById('banner-detail').textContent = `已作答 ${answered} / ${total} 題，答對 ${correct} 題，答錯或未作答 ${total - correct} 題。`;
@@ -1098,7 +1056,6 @@
       questionBank.forEach(x => x.userAns = null);
       isGraded = false;
       showAnswers = false;
-      document.getElementById('stat-score').textContent = '';
       document.getElementById('exam-score-box').textContent = '____';
       document.getElementById('grade-banner').classList.add('hidden');
       document.getElementById('btn-toggle-ans').innerHTML = `<i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>`;
