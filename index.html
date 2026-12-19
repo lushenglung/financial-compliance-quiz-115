@@ -52,7 +52,7 @@
       border-bottom: 3px solid #d4af37;
     }
     @media screen {
-      .exam-table-wrapper { display: none; }
+      .exam-table-wrapper.empty { display: none; }
       .print-only { display: none; }
     }
     @media print {
@@ -183,6 +183,7 @@
         </div>
       </div>
       </details>
+      <span id="answered-count" class="shrink-0 text-sm font-semibold text-navy-900 py-2">已作答 0/147</span>
       <button onclick="gradeExam()"
               class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
         <i class="fa-solid fa-check-double text-gold-400"></i> 交卷批改
@@ -225,10 +226,7 @@
         </button>
       </div>
 
-      <!-- Single Question (one at a time) -->
-      <div id="single-question" class="no-print"></div>
-
-      <!-- True/False Section (print only) -->
+      <!-- True/False Section -->
       <div id="tf-section-wrapper" class="exam-table-wrapper mb-10">
         <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2 rounded-t-lg">
           <h3 class="font-bold text-base">一、是非題（對者請選 O，錯者請選 X）</h3>
@@ -779,6 +777,8 @@
       const answered = questionBank.filter(x => x.userAns !== null).length;
 
       document.getElementById('header-total-count').textContent = total;
+      const ac = document.getElementById('answered-count');
+      if (ac) ac.textContent = `已作答 ${answered}/${total}`;
     }
 
     function getFilteredData() {
@@ -803,7 +803,6 @@
       if (currentIndex >= currentList.length) currentIndex = Math.max(0, currentList.length - 1);
       document.getElementById('visible-q-count').textContent = list.length;
       renderExam(list);
-      renderSingle();
       if (!document.getElementById('section-regs').classList.contains('hidden')) {
         renderRegsTable(list);
       }
@@ -910,119 +909,6 @@
       }).join('');
     }
 
-
-    // =========================================================================
-    // 一次一題作答
-    // =========================================================================
-    function goQuestion(idx) {
-      if (idx < 0 || idx >= currentList.length) return;
-      currentIndex = idx;
-      renderSingle();
-    }
-
-    function goNextUnanswered() {
-      const n = currentList.length;
-      for (let step = 1; step <= n; step++) {
-        const idx = (currentIndex + step) % n;
-        if (currentList[idx].userAns === null) { goQuestion(idx); return; }
-      }
-      showToast('這一組題目已全部作答完成');
-    }
-
-    function renderSingle() {
-      const box = document.getElementById('single-question');
-      const total = currentList.length;
-      if (total === 0) {
-        box.innerHTML = `<div class="text-center text-slate-500 py-16">沒有符合篩選條件的題目，請調整分類或搜尋關鍵字。</div>`;
-        return;
-      }
-      const item = currentList[currentIndex];
-      const answered = currentList.filter(x => x.userAns !== null).length;
-      const isCorrect = item.userAns === item.ans;
-      const pct = Math.round(((currentIndex + 1) / total) * 100);
-      const scenarioBadge = item.scenario
-        ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full"><i class="fa-solid fa-briefcase"></i>情境實例題</span>`
-        : '';
-
-      let optsHtml = '';
-      if (item.type === 'TF') {
-        optsHtml = `<div class="grid grid-cols-2 gap-3 max-w-md">` +
-          [['O', 'O（對）'], ['X', 'X（錯）']].map(([val, label]) => `
-            <button onclick="selectAnswer(${item.id}, '${val}')"
-                    class="px-4 py-4 rounded-xl border-2 text-lg font-bold transition ${item.userAns === val ? 'bg-navy-800 text-white border-navy-800' : 'bg-white text-slate-700 border-slate-300 hover:border-navy-600'}">
-              ${label}
-            </button>`).join('') + `</div>`;
-      } else {
-        optsHtml = `<div class="flex flex-col gap-2.5">` +
-          (item.opts || []).map((opt, oIdx) => {
-            const letter = ['A', 'B', 'C', 'D'][oIdx];
-            const active = item.userAns === letter;
-            return `
-            <button onclick="selectAnswer(${item.id}, '${letter}')"
-                    class="w-full text-left px-4 py-3.5 rounded-xl border-2 text-sm sm:text-base transition ${active ? 'bg-navy-800 text-white border-navy-800 font-semibold' : 'bg-white text-slate-700 border-slate-300 hover:border-navy-600'}">
-              ${opt}
-            </button>`;
-          }).join('') + `</div>`;
-      }
-
-      const ansHtml = showAnswers || isGraded
-        ? `<div class="mt-4 text-sm font-bold ${isGraded && item.userAns && !isCorrect ? 'text-red-700' : 'text-emerald-700'}">標準答案：${item.ans}${isGraded ? (item.userAns ? (isCorrect ? '（答對）' : '（答錯）') : '（未作答）') : ''}</div>`
-        : '';
-      const expHtml = (showAnswers || (isGraded && item.userAns && !isCorrect))
-        ? `<div class="mt-2 text-sm text-slate-600 bg-slate-100 p-3 rounded-lg border-l-2 border-navy-600"><strong>解析：</strong>${item.exp}</div>`
-        : '';
-      const isLast = currentIndex === total - 1;
-
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="text-base sm:text-lg font-bold text-navy-900">第 ${currentIndex + 1} / ${total} 題</div>
-          <div class="text-sm text-slate-600">已作答 ${answered} / ${total} 題</div>
-        </div>
-        <div class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
-          <div class="bg-gold-500 h-2.5 rounded-full transition-all" style="width:${pct}%"></div>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 mb-3">
-          <span class="inline-block bg-navy-800 text-white px-2 py-0.5 rounded text-xs font-semibold">${item.type === 'TF' ? '是非題' : '選擇題'}</span>
-          <span class="inline-block bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs font-semibold">${item.cat}</span>
-          ${scenarioBadge}
-          <span class="text-xs text-slate-500">${item.reg}</span>
-        </div>
-        <div class="text-base sm:text-lg leading-relaxed text-slate-800 mb-5">${item.q}</div>
-        ${optsHtml}
-        ${ansHtml}
-        ${expHtml}
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-7 pt-5 border-t border-slate-200">
-          <button onclick="goQuestion(${currentIndex - 1})" ${currentIndex === 0 ? 'disabled' : ''}
-                  class="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed">
-            <i class="fa-solid fa-chevron-left mr-1"></i>上一題
-          </button>
-          <button onclick="goNextUnanswered()"
-                  class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-navy-800 text-sm font-medium transition border border-navy-800">
-            跳到未作答
-          </button>
-          ${isLast
-            ? `<button onclick="gradeExam()" class="px-5 py-2.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
-                 <i class="fa-solid fa-check-double text-gold-400 mr-1"></i>交卷批改
-               </button>`
-            : `<button onclick="goQuestion(${currentIndex + 1})" class="px-5 py-2.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
-                 下一題<i class="fa-solid fa-chevron-right ml-1"></i>
-               </button>`}
-        </div>`;
-    }
-
-    // 鍵盤作答：O/X、A-D 選答案，左右方向鍵換題
-    document.addEventListener('keydown', (e) => {
-      if (document.getElementById('section-exam').classList.contains('hidden')) return;
-      const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
-      const item = currentList[currentIndex];
-      if (!item) return;
-      const key = e.key.toUpperCase();
-      if (e.key === 'ArrowRight') goQuestion(currentIndex + 1);
-      else if (e.key === 'ArrowLeft') goQuestion(currentIndex - 1);
-      else if (item.type === 'TF' && (key === 'O' || key === 'X')) selectAnswer(item.id, key);
-      else if (item.type === 'MC' && ['A', 'B', 'C', 'D'].includes(key)) selectAnswer(item.id, key);
-    });
 
     function toggleAnswers() {
       showAnswers = !showAnswers;
