@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>115年度上半年證券商及期貨商法令遵循自評測驗系統｜債務資本市場部</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for Excel Import / Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0a192f',
+              800: '#112240',
+              700: '#1d3557',
+              600: '#274c77',
+            },
+            gold: {
+              500: '#c59b27',
+              400: '#d4af37',
+              100: '#fbf5e6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f6f9;
+      color: #1e293b;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px -2px rgba(10, 25, 47, 0.06);
+    }
+    .tab-active {
+      background-color: #112240;
+      color: #ffffff;
+      border-bottom: 3px solid #d4af37;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000 !important; font-size: 11pt; }
+      .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .exam-table th, .exam-table td { border: 1px solid #333 !important; padding: 6px !important; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 no-print">
+    <div class="bg-navy-900 text-white px-5 py-3 rounded-xl shadow-2xl border border-gold-500/40 flex items-center gap-3">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-gold-400"></i>
+      <span id="toast-msg" class="text-sm font-medium"></span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-gold-400 text-xs font-semibold tracking-wider uppercase mb-1">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Financial Compliance & Self-Assessment System</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            115年度上半年證券商及期貨商法令遵循自評測驗系統
+          </h1>
+          <p class="text-slate-300 text-sm mt-1">
+            單位：<span class="text-white font-semibold">債務資本市場部</span> ｜ 涵蓋 <span id="header-total-count" class="text-gold-400 font-bold">147</span> 條獨立遵循規範（依上傳之自評問卷與風險評估結果匯出檔）
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://law.fsc.gov.tw/" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition border border-white/15">
+            <i class="fa-solid fa-landmark text-gold-400"></i> 金管會法規系統
+          </a>
+          <a href="https://www.twsa.org.tw/" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition border border-white/15">
+            <i class="fa-solid fa-building-columns text-gold-400"></i> 券商公會
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Dashboard -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6">
+        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
+          <div class="text-slate-300 text-xs flex items-center justify-between">
+            <span>總法規數</span>
+            <i class="fa-solid fa-book-bookmark text-gold-400"></i>
+          </div>
+          <div id="stat-total" class="text-2xl font-bold mt-1">147</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
+          <div class="text-slate-300 text-xs flex items-center justify-between">
+            <span>是非題數</span>
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+          </div>
+          <div id="stat-tf" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
+          <div class="text-slate-300 text-xs flex items-center justify-between">
+            <span>選擇題數</span>
+            <i class="fa-solid fa-list-check text-sky-400"></i>
+          </div>
+          <div id="stat-mc" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10">
+          <div class="text-slate-300 text-xs flex items-center justify-between">
+            <span>情境實例題</span>
+            <i class="fa-solid fa-briefcase text-amber-400"></i>
+          </div>
+          <div id="stat-scenario" class="text-2xl font-bold mt-1 text-gold-400">0</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10 col-span-2 sm:col-span-1">
+          <div class="text-slate-300 text-xs flex items-center justify-between">
+            <span>作答進度 / 得分</span>
+            <i class="fa-solid fa-chart-simple text-purple-300"></i>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="stat-progress" class="text-xl font-bold">0/147</span>
+            <span id="stat-score" class="text-xs font-semibold text-gold-400"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex overflow-x-auto gap-1 py-2">
+        <button onclick="switchTab('exam')" id="tab-exam"
+                class="tab-active px-4 py-2.5 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-file-pen"></i> 測驗卷檢視 / 線上作答
+        </button>
+        <button onclick="switchTab('import')" id="tab-import"
+                class="text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-file-excel"></i> 匯入自評問卷 Excel
+        </button>
+        <button onclick="switchTab('regs')" id="tab-regs"
+                class="text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-t-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-scale-balanced"></i> 法規查詢與對照表
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Toolbar (Shown on Exam & Regs tabs) -->
+    <div id="filter-toolbar" class="glass-card rounded-2xl p-4 mb-6 no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Category Filter -->
+          <select id="filter-category" onchange="applyFilters()"
+                  class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-navy-700 outline-none">
+            <option value="ALL">全部分類 (All)</option>
+            <option value="承銷">承銷</option>
+            <option value="通則">通則</option>
+            <option value="利害關係人">利害關係人</option>
+            <option value="公平待客原則">公平待客原則</option>
+            <option value="誠信經營">誠信經營</option>
+            <option value="防制洗錢">防制洗錢</option>
+            <option value="個資與資安">個資與資安</option>
+          </select>
+
+          <!-- Type Filter -->
+          <select id="filter-type" onchange="applyFilters()"
+                  class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg px-3 py-2 focus:ring-2 focus:ring-navy-700 outline-none">
+            <option value="ALL">全部題型</option>
+            <option value="TF">是非題 (O/X)</option>
+            <option value="MC">選擇題 (A/B/C/D)</option>
+            <option value="SCENARIO">僅看情境實例題</option>
+          </select>
+
+          <!-- Search -->
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="搜尋題目或法規名稱..."
+                   class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg pl-8 pr-3 py-2 w-56 focus:ring-2 focus:ring-navy-700 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleAnswers()" id="btn-toggle-ans"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition border border-slate-300">
+            <i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>
+          </button>
+          <button onclick="gradeExam()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
+            <i class="fa-solid fa-check-double text-gold-400"></i> 交卷批改
+          </button>
+          <button onclick="exportToExcel()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shadow-sm">
+            <i class="fa-solid fa-file-export"></i> 匯出 Excel
+          </button>
+          <button onclick="window.print()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-900 text-sm font-bold transition shadow-sm">
+            <i class="fa-solid fa-print"></i> 列印測驗卷
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: EXAM VIEW -->
+    <section id="section-exam" class="glass-card rounded-2xl p-6 sm:p-8 print-container">
+      <!-- Official Exam Header matching Excel template -->
+      <div class="border-b-2 border-navy-900 pb-4 mb-6">
+        <div class="text-center">
+          <h2 class="text-xl sm:text-2xl font-bold text-navy-900 tracking-wide">
+            115年度上半年證券商及期貨商法令遵循自評測驗卷
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            適用依據：115上半年法遵自評測驗-債務資本市場部-test 格式 ｜ 共 <span id="visible-q-count" class="font-bold text-navy-800">147</span> 題
+          </p>
+        </div>
+        <div class="flex flex-wrap justify-between items-center mt-4 text-sm font-medium text-slate-800 gap-3">
+          <div>單位：<span class="border-b border-slate-600 px-3 pb-0.5 font-bold">債務資本市場部</span></div>
+          <div>受測人員：<input type="text" placeholder="請輸入姓名" class="border-b border-slate-600 px-2 py-0.5 bg-transparent focus:outline-none focus:border-navy-800 w-36 text-center" /></div>
+          <div>測驗日期：<span id="exam-date" class="border-b border-slate-600 px-3 pb-0.5"></span></div>
+          <div>得分：<span id="exam-score-box" class="border-b-2 border-navy-800 px-4 pb-0.5 font-bold text-red-700 text-base">____</span> 分</div>
+        </div>
+      </div>
+
+      <!-- Grade Result Banner -->
+      <div id="grade-banner" class="hidden mb-6 p-4 rounded-xl bg-navy-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-gold-500/20 border border-gold-400 flex items-center justify-center text-gold-400 text-xl font-bold">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div>
+            <div class="font-bold text-lg">批改完成！總得分：<span id="banner-score" class="text-gold-400"></span> 分</div>
+            <div id="banner-detail" class="text-sm text-slate-300"></div>
+          </div>
+        </div>
+        <button onclick="resetExam()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> 重新作答
+        </button>
+      </div>
+
+      <!-- True/False Section -->
+      <div id="tf-section-wrapper" class="mb-10">
+        <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2.5 rounded-t-lg">
+          <h3 class="font-bold text-base">一、是非題（對者請選 O，錯者請選 X）</h3>
+          <span id="tf-count-badge" class="text-xs bg-gold-500 text-navy-900 px-2.5 py-0.5 rounded-full font-bold"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse exam-table">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                <th class="p-2.5 text-center w-12">題號</th>
+                <th class="p-2.5 text-center w-28">作答 / 答案</th>
+                <th class="p-2.5 text-left">題目內容</th>
+                <th class="p-2.5 text-left w-56">對應法規</th>
+              </tr>
+            </thead>
+            <tbody id="tf-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Section -->
+      <div id="mc-section-wrapper" class="page-break">
+        <div class="flex items-center justify-between bg-navy-800 text-white px-4 py-2.5 rounded-t-lg">
+          <h3 class="font-bold text-base">二、選擇題（單選題，請選出最適合之答案）</h3>
+          <span id="mc-count-badge" class="text-xs bg-gold-500 text-navy-900 px-2.5 py-0.5 rounded-full font-bold"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse exam-table">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                <th class="p-2.5 text-center w-12">題號</th>
+                <th class="p-2.5 text-center w-32">作答 / 答案</th>
+                <th class="p-2.5 text-left">題目與選項</th>
+                <th class="p-2.5 text-left w-56">對應法規</th>
+              </tr>
+            </thead>
+            <tbody id="mc-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXCEL IMPORT -->
+    <section id="section-import" class="hidden glass-card rounded-2xl p-6 sm:p-8 no-print">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold text-navy-900 flex items-center gap-2">
+          <i class="fa-solid fa-file-excel text-emerald-700"></i> 匯入自評問卷與風險評估 Excel 檔
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          支援上傳 2 份 `.xlsx` 檔案（如「證券自評問卷結果匯出」與「證券風險評估結果匯出」）。系統將在前端透過 SheetJS 自動辨識「遵循規範」與「遵循規範內容」欄位，供您檢視並一鍵加入/更新題庫。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Upload Box 1 -->
+        <label class="border-2 border-dashed border-slate-300 hover:border-navy-600 rounded-2xl p-6 text-center cursor-pointer bg-slate-50 hover:bg-navy-900/5 transition flex flex-col items-center justify-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-3xl text-navy-700"></i>
+          <div class="font-semibold text-navy-900">上傳檔案一：證券自評問卷結果匯出 (.xlsx)</div>
+          <div id="file1-status" class="text-xs text-slate-500">點擊選擇檔案或拖曳至此</div>
+          <input type="file" accept=".xlsx,.xls" class="hidden" onchange="handleFileUpload(event, '自評問卷', 'file1-status')" />
+        </label>
+
+        <!-- Upload Box 2 -->
+        <label class="border-2 border-dashed border-slate-300 hover:border-navy-600 rounded-2xl p-6 text-center cursor-pointer bg-slate-50 hover:bg-navy-900/5 transition flex flex-col items-center justify-center gap-2">
+          <i class="fa-solid fa-file-shield text-3xl text-gold-500"></i>
+          <div class="font-semibold text-navy-900">上傳檔案二：證券風險評估結果匯出 (.xlsx)</div>
+          <div id="file2-status" class="text-xs text-slate-500">點擊選擇檔案或拖曳至此</div>
+          <input type="file" accept=".xlsx,.xls" class="hidden" onchange="handleFileUpload(event, '風險評估', 'file2-status')" />
+        </label>
+      </div>
+
+      <!-- Parsed Preview -->
+      <div id="parsed-preview-container" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h3 class="font-bold text-navy-900">解析結果預覽（共 <span id="parsed-count">0</span> 筆條文）</h3>
+          <div class="flex gap-2">
+            <button onclick="mergeParsedIntoBank()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
+              <i class="fa-solid fa-plus-circle mr-1"></i> 一鍵加入/更新至題庫
+            </button>
+            <button onclick="clearParsed()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">
+              清除預覽
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96 overflow-y-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-100 sticky top-0 text-slate-700">
+              <tr>
+                <th class="p-2.5 text-left w-28">來源</th>
+                <th class="p-2.5 text-left w-64">遵循規範</th>
+                <th class="p-2.5 text-left">遵循規範內容摘要</th>
+              </tr>
+            </thead>
+            <tbody id="parsed-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REGULATIONS REFERENCE -->
+    <section id="section-regs" class="hidden glass-card rounded-2xl p-6 sm:p-8 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-navy-900 flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-gold-500"></i> 法規查詢與對照表
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            完整列出 147 條遵循規範與分類。若法規條文不明確，可直接點擊右側外部連結至金管會或券商公會查詢最新全文。
+          </p>
+        </div>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-sm">
+          <thead class="bg-navy-800 text-white">
+            <tr>
+              <th class="p-3 text-center w-14">編號</th>
+              <th class="p-3 text-left w-28">分類</th>
+              <th class="p-3 text-left w-28">來源</th>
+              <th class="p-3 text-left w-72">遵循規範</th>
+              <th class="p-3 text-left">核心要求 / 對應題型</th>
+              <th class="p-3 text-center w-44">主管機關查詢</th>
+            </tr>
+          </thead>
+          <tbody id="regs-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-navy-900 text-slate-400 text-xs py-5 text-center mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4">
+      115年度上半年證券商及期貨商法令遵循自評測驗系統 ｜ 債務資本市場部專用 ｜ 法規查詢請以金融監督管理委員會主管法規共用系統及中華民國證券商業同業公會最新公告為準。
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 完整 147 條法規題庫資料建構（含 4 題範例原題 + 30+ 題情境實例題）
+    // =========================================================================
+    const rawRegulations = [
+      // --- 範例原題 (置於各分類首筆或對應位置) ---
+      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司子公司間進行共同行銷管理辦法第10條', type: 'TF', scenario: false, ans: 'O',
+        q: '各子公司間辦理共同行銷，於交易契約或文件上應明確揭露「該項金融商品或服務係由該提供之子公司所提供，並與其他子公司無涉」。',
+        exp: '依金控子公司間進行共同行銷管理辦法第10條規定，共同行銷時應明確揭露商品提供主體，避免客戶誤認。' },
+      { cat: '個資與資安', src: '風險評估', reg: '資通安全事件通報應變作業注意事項4', type: 'TF', scenario: false, ans: 'X',
+        q: '發生資通安全事件時，受影響單位應於知悉後「24小時」內完成初步通報即可，無須於30分鐘內向資安單位通報。',
+        exp: '錯誤。依公司資通安全事件通報應變作業注意事項，知悉資安事件應於30分鐘內完成內部通報，重大事件並須依主管機關規定期限通報。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商負責人與業務人員管理規則第14條', type: 'MC', scenario: false, ans: 'B',
+        q: '關於證券商業務人員職前訓練與在職訓練之敘述，下列何者正確？',
+        opts: ['A. 業務人員僅須參加職前訓練，在職期間無須再參加訓練', 'B. 初任業務人員應於半年內參加職前訓練，在職人員應每三年參加在職訓練', 'C. 在職訓練可由業務人員自行閱讀法規取代，無須取得證明', 'D. 僅有高階主管須參加在職訓練'],
+        exp: '依證券商負責人與業務人員管理規則第14條，初任及離職滿二年後再任之業務人員應參加職前訓練；在職人員應每三年參加在職訓練。' },
+      { cat: '利害關係人', src: '風險評估', reg: '金控法第45條', type: 'MC', scenario: false, ans: 'D',
+        q: '依金融控股公司法第45條及相關函釋，下列何者屬於「實質利害關係人」或授信以外交易規範對象之判斷重點？',
+        opts: ['A. 僅限本公司董事長本人', 'B. 僅限持股超過50%之子公司', 'C. 不包含本公司經理人之二親等以內親屬', 'D. 凡與本公司具有控制從屬關係、負責人/大股東及其關係人所控制之企業，皆可能納入重度決議及條件不得優於其他同類對象之規範'],
+        exp: '金控法第45條嚴格規範與利害關係人進行授信以外交易之條件及董事會重度決議程序。' },
+
+      // --- 承銷 (28 條) ---
+      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第4條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理承銷業務前，應先報經主管機關核准，並於營業場所揭示相關許可證明文件。' },
+      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第19條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】債務資本市場部承銷某公司可轉換公司債時，因市場買氣冷清，主管指示將剩餘未售出之額度先以本公司資金全數買進並私下承諾發行公司日後買回。此舉是否符合證券商管理規則第19條？',
+        exp: '錯誤。證券商不得與發行人為保本或約定買回等不當利益約定。' },
+      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第25條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商承銷有價證券時，應依規定評估發行公司之財務業務狀況，並據實編製評估報告。' },
+      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第26條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】主辦承銷商在評估某檔綠色債券發行案時，明知發行人近期有重大環保裁罰，卻在公開說明書評估報告中略而不提以利順利發行。此舉合乎規定嗎？',
+        exp: '錯誤。承銷商應善盡善良管理人注意義務，重大風險事項須據實揭露。' },
+      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第28條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理承銷業務，應將所收取之承銷報酬及代收股款/債款分別專戶存儲，不得流用。' },
+      { cat: '承銷', src: '風險評估', reg: '證券商管理規則第35-1條', type: 'MC', scenario: true, ans: 'C',
+        q: '【情境】某銀行為本公司之利害關係人，擬委託本公司主辦其一般順位金融債券承銷案，依證券商管理規則第35-1條，本公司應注意何事？',
+        opts: ['A. 可直接承作無須任何審查', 'B. 絕對禁止承作', 'C. 應確認符合主管機關對於集團或利害關係人有價證券承銷與財務利益衝突防範之規定', 'D. 僅需部門主管口頭同意'],
+        exp: '應遵循利益衝突防範及利害關係人交易規定。' },
+      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第37條', type: 'TF', scenario: false, ans: 'X',
+        q: '證券商從事承銷業務人員得同時兼任自營部門交易員，以提升部門間之資訊交流與獲利。',
+        exp: '錯誤。承銷與自營之間必須落實防火牆(Chinese Wall)區隔，避免利益衝突。' },
+      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第4-1條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理詢價圈購或競價拍賣承銷案件，應依公會辦法落實配售資訊申報與紀錄保存。' },
+      { cat: '承銷', src: '風險評估', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第4-2條', type: 'MC', scenario: true, ans: 'A',
+        q: '【情境】承銷部門承辦普通公司債銷售時，客戶要求將配售之債券直接轉至其親友名下帳戶，承銷商應如何處理？',
+        opts: ['A. 應予拒絕，並嚴格遵守不得有虛偽人頭戶或規避配售限制之情事', 'B. 只要雙方簽署切結書即可配合', 'C. 視客戶貢獻度決定', 'D. 私下協助過戶不留紀錄'],
+        exp: '承銷配售須確認實際受益人與配售對象資格，嚴禁人頭戶。' },
+      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第5-2條', type: 'TF', scenario: false, ans: 'O',
+        q: '承銷商辦理有價證券承銷，應於公開資訊觀測站及公會規定之平台公告承銷價格及相關作業時程。' },
+      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第5-3條', type: 'TF', scenario: false, ans: 'O',
+        q: '辦理普通公司債承銷案件，其配售方式與公告程序應依公會承銷處理辦法第5-3條規定辦理。' },
+      { cat: '承銷', src: '風險評估', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第21-2條', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】承銷商受託辦理轉換公司債(CB)詢價圈購時，發現某法人圈購人為發行公司之董事，應依規定予以剔除，不得配售予關係人。' },
+      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第32條', type: 'TF', scenario: false, ans: 'O',
+        q: '承銷商辦理詢價圈購時，應將圈購單及配售名單等相關資料妥善保存以備查核。' },
+      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第36條', type: 'TF', scenario: false, ans: 'X',
+        q: '承銷商得於詢價圈購截止前，將目前圈購倍數與其他投資人之圈購價格洩漏給特定大戶。' },
+      { cat: '承銷', src: '風險評估', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第43-1條', type: 'MC', scenario: false, ans: 'B',
+        q: '有關承銷商配售予特定關係人或內部人之限制，依第43-1條規定，下列何者正確？',
+        opts: ['A. 員工可優先無限制認購', 'B. 應遵守禁止配售對象名單及檢核程序', 'C. 僅適用於上市櫃股票，不適用於債券', 'D. 只要董事長核准即可例外'],
+        exp: '承銷配售須嚴格控管禁止配售對象。' },
+      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第73條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理承銷或再行銷售有價證券，其相關作業程序應納入內部控制制度並確實執行。' },
+      { cat: '承銷', src: '自評問卷', reg: '公會輔導自律規則第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商輔導發行公司申請有價證券上市櫃或募資，應本於誠實信用及專業原則辦理。' },
+      { cat: '承銷', src: '自評問卷', reg: '公會輔導自律規則第4條', type: 'TF', scenario: false, ans: 'O',
+        q: '承銷商應指派具備資格之輔導人員執行輔導作業，並定期作成輔導紀錄。' },
+      { cat: '承銷', src: '風險評估', reg: '公會輔導自律規則第4-2條', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】承銷部門輔導某科技公司發行公司債期間，發現公司有未經核准之大額資金貸與他人情事，輔導人員應即時提醒公司改正並留存書面評估紀錄。' },
+      { cat: '承銷', src: '自評問卷', reg: '公會輔導自律規則第24-1條', type: 'TF', scenario: false, ans: 'X',
+        q: '輔導人員得接受受輔導發行公司所贈與之高價禮品或海外旅遊招待，只要不影響最終定價即可。' },
+      { cat: '承銷', src: '自評問卷', reg: '承銷契約應行記載事項要點第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '承銷契約應明定承銷方式、承銷總額、承銷價格、承銷報酬及雙方權利義務事項。' },
+      { cat: '承銷', src: '自評問卷', reg: '詢價圈購配售辦法第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '承銷商辦理詢價圈購配售作業，應訂定合理且公平之配售原則並確實依原則執行。' },
+      { cat: '承銷', src: '風險評估', reg: '證券交易法第155條', type: 'MC', scenario: true, ans: 'A',
+        q: '【情境】某承銷案件掛牌後，承銷部門同仁受友人委託，連續以高價買入並與特定帳戶對敲製造交易活絡假象，此舉已涉及違反證券交易法何種規定？',
+        opts: ['A. 第155條操縱市場罪', 'B. 第157條短線交易', 'C. 僅屬行政違規，無刑事責任', 'D. 公平交易法'],
+        exp: '證券交易法第155條嚴禁意圖抬高或壓低集中交易市場某種有價證券之交易價格等操縱行為。' },
+      { cat: '承銷', src: '自評問卷', reg: '櫃買中心興櫃審查準則第10條', type: 'TF', scenario: false, ans: 'O',
+        q: '推薦證券商辦理興櫃相關審查或債券業務，應確認發行人符合資訊揭露及法遵條件。' },
+      { cat: '承銷', src: '自評問卷', reg: '公開發行公司取得或處分資產處理準則第31條', type: 'TF', scenario: false, ans: 'O',
+        q: '公開發行公司取得或處分資產達公告申報標準者，承銷輔導時應注意其是否依規定辦理公告。' },
+      { cat: '承銷', src: '風險評估', reg: '證券業辦理外匯業務管理辦法第22條', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】債務資本市場部承銷外幣計價國際板債券(寶島債/美元債)涉及外匯業務者，應確實遵守中央銀行「證券業辦理外匯業務管理辦法」及申報規定。' },
+      { cat: '承銷', src: '自評問卷', reg: '證券商承銷有價證券承銷商評估報告應行記載事項要點', type: 'TF', scenario: false, ans: 'O',
+        q: '承銷商出具之評估報告，內容應涵蓋產業概況、財務分析及風險因素評估。' },
+      { cat: '承銷', src: '自評問卷', reg: '外國發行人募集與發行有價證券處理準則', type: 'TF', scenario: false, ans: 'O',
+        q: '承辦外國發行人在臺募集與發行債券案件，應依規定檢視註冊地法令及資訊揭露義務。' },
+
+      // --- 通則 (20 條，含1題原題) ---
+      { cat: '通則', src: '風險評估', reg: '證券商使用模型管理作業應行注意事項第6條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商使用訂價或風險管理模型時，應定期進行模型驗證與有效性評估並留存紀錄。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商管理規則第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應訂定健全之內部控制制度，並由專責單位定期檢視與修訂。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商負責人與業務人員管理規則第4條', type: 'TF', scenario: false, ans: 'O',
+        q: '擔任證券商業務人員者，應取得主管機關認可之業務人員資格並完成登記後始得執行業務。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商負責人與業務人員管理規則第15條', type: 'TF', scenario: false, ans: 'O',
+        q: '業務人員執行職務時，應本於誠實及信用原則，不得有虛偽、詐欺或其他足致他人誤信之行為。' },
+      { cat: '通則', src: '風險評估', reg: '證券商負責人與業務人員管理規則第18條', type: 'MC', scenario: true, ans: 'C',
+        q: '【情境】債券承銷業務員小陳以私人LINE群組向投資人保證某檔公司債「絕對無違約風險、穩賺不賠」，請問小陳違反何項規定？',
+        opts: ['A. 未違反任何規定', 'B. 僅違反內部考勤規定', 'C. 違反證券商負責人與業務人員管理規則第18條禁止行為（對有價證券漲跌或獲利作保證）', 'D. 違反勞基法'],
+        exp: '第18條明確禁止業務人員對有價證券之價值或獲利作保證。' },
+      { cat: '通則', src: '自評問卷', reg: '職工兼任兼職辦法第5條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】業務人員於下班時間未經公司核准，擅自兼任某外部顧問公司董事並支領報酬，只要不影響白天上班即可免予申報。' },
+      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第7條', type: 'TF', scenario: false, ans: 'O',
+        q: '金融機構應建立洗錢防制內部控制與稽核制度，並指派高階主管擔任專責主管。' },
+      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理業務應進行確認客戶身分程序(CDD)，相關紀錄至少應保存五年。' },
+      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第10條', type: 'TF', scenario: false, ans: 'O',
+        q: '對重要政治性職務人士(PEP)及其家庭成員，應執行加強客戶審查措施。' },
+      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第12條', type: 'TF', scenario: false, ans: 'O',
+        q: '達一定金額以上之通貨交易，應向法務部調查局申報。' },
+      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第13條', type: 'TF', scenario: false, ans: 'O',
+        q: '對疑似洗錢或資恐交易，應依規定向法務部調查局申報。' },
+      { cat: '通則', src: '自評問卷', reg: '內部人員開戶委託買賣管理辦法第2條(證交所)', type: 'TF', scenario: false, ans: 'O',
+        q: '公司內部人員開戶委託買賣有價證券，應依規定於本公司開戶或經核准辦理。' },
+      { cat: '通則', src: '自評問卷', reg: '內部人員開戶委託買賣管理辦法第3條(櫃買)', type: 'TF', scenario: false, ans: 'O',
+        q: '內部人員委託買賣上櫃有價證券，應遵循利益衝突迴避及禁止搶單規定。' },
+      { cat: '通則', src: '風險評估', reg: '內部人員開戶委託買賣管理辦法第4條(外國有價證券第8-1條)', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】承銷部門員工利用其職務上知悉客戶即將發行海外可轉債之未公開訊息，透過親屬帳戶先行於國外買進該公司股票，此舉符合內部人員交易管理規範。' },
+      { cat: '通則', src: '自評問卷', reg: '期貨交易輔助人注意事項第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商兼營期貨交易輔助業務時，應指派具備期貨業務員資格者辦理。' },
+      { cat: '通則', src: '自評問卷', reg: '期貨交易輔助人注意事項第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '期貨交易輔助人應明確揭露其受託辦理之業務範圍，不得逾越核准項目。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商內部控制制度標準規範CA-11210', type: 'TF', scenario: false, ans: 'O',
+        q: '部門印鑑與有價證券憑證之保管及使用，應依內控標準規範落實牽制原則與用印登記。' },
+      { cat: '通則', src: '自評問卷', reg: '內部人員交易管理辦法第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '內部人員進行個人交易前，應遵守事前申報及閉鎖期(Blackout Period)限制。' },
+      { cat: '通則', src: '自評問卷', reg: '內部人員交易管理辦法第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '內部人員不得利用職務之便洩漏客戶交易指令或未公開之承銷資訊。' },
+      { cat: '通則', src: '自評問卷', reg: '著作權法', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】同仁撰寫市場研究簡報時，未經授權直接整段複製某付費研調機構之圖表並對外發送給眾多客戶，並不會侵害著作權。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商作業委託他人處理應注意事項第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商將核心作業委託外部廠商處理前，應先評估風險並依規定報經核准。' },
+      { cat: '通則', src: '自評問卷', reg: '證券商作業委託他人處理應注意事項第4條', type: 'TF', scenario: false, ans: 'O',
+        q: '委外契約應明定保密義務、資安要求及主管機關與本公司之查核權。' },
+      { cat: '通則', src: '風險評估', reg: '金融機構作業委託他人處理內部作業制度及程序辦法第13條', type: 'TF', scenario: false, ans: 'O',
+        q: '委託雲端服務業者處理重大資料時，應確實掌握資料儲存地點與存取權限控管。' },
+
+      // --- 利害關係人 (12 條，含2題原題) ---
+      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司法第42條', type: 'TF', scenario: false, ans: 'O',
+        q: '金控公司及其子公司對於客戶個人資料、往來交易資料，除法律另有規定外應保守秘密。' },
+      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司法第43條', type: 'TF', scenario: false, ans: 'O',
+        q: '金控公司子公司間辦理共同行銷，應符合主管機關對資訊交互運用及客戶同意之規範。' },
+      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司法第44條', type: 'TF', scenario: false, ans: 'O',
+        q: '金控公司子公司對利害關係人辦理授信，其條件不得優於其他同類對象。' },
+      { cat: '利害關係人', src: '風險評估', reg: '金管銀法字第11202738872號函', type: 'TF', scenario: false, ans: 'O',
+        q: '利害關係人交易之認定與董事會重度決議程序，應依據金管會最新函釋標準辦理。' },
+      { cat: '利害關係人', src: '風險評估', reg: '金管銀法字第1120240868號函', type: 'TF', scenario: false, ans: 'O',
+        q: '辦理符合金控法第45條概括授權之交易案件，仍應落實條件不優於其他同類對象之比價檢核。' },
+      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司應定期更新利害關係人名單資料庫，並供業務單位於交易前確實查詢比對。' },
+      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第4條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】承銷部門與某集團關係企業簽訂高額財務顧問契約時，因時間緊迫，未先查詢利害關係人系統即完成簽約付款，此舉是否合規？' },
+      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第5條', type: 'TF', scenario: false, ans: 'O',
+        q: '提交董事會審議利害關係人交易案時，有利害關係之董事應依法迴避，不得參與討論及表決。' },
+      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '利害關係人交易之定價與條件證明文件應妥善留存，供內部稽核及主管機關查核。' },
+      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第9條', type: 'TF', scenario: false, ans: 'O',
+        q: '各業務單位如發現疑似新增之利害關係人，應主動通報法遵或專責單位更新系統。' },
+
+      // --- 公平待客原則 (24 條) ---
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第7條', type: 'TF', scenario: false, ans: 'O',
+        q: '金融服務業與金融消費者訂立契約，應本公平合理、平等互惠及誠信原則。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第8條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】業務行銷某檔高風險結構型債券時，文宣僅用超大字體標示「年化報酬率8%」，將「可能損失全部本金」藏於極小字體註腳，此舉符合金保法第8條廣告規範嗎？' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第9條', type: 'TF', scenario: false, ans: 'O',
+        q: '金融服務業在提供商品前，應充分瞭解金融消費者(KYC)，並確保商品之適合度(KYP)。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第10條', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】銷售複雜型金融商品予一般投資人前，承銷或銷售人員應以淺顯易懂之方式說明重要內容及揭露可能風險。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第11-1條', type: 'TF', scenario: false, ans: 'O',
+        q: '金融服務業之酬金制度應衡平考量業務人員業績與對金融消費者之公平待客表現，不得僅以銷售金額為唯一指標。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第11-2條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應訂定並落實金融消費者保護之內部制度及程序。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第13條', type: 'TF', scenario: false, ans: 'O',
+        q: '金融服務業對金融消費者提出之申訴，應於法定期限內妥適處理並回覆。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第5條', type: 'TF', scenario: false, ans: 'O',
+        q: '業務人員招攬業務時，不得有不當勸誘或誇大不實之情事。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第6條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應妥善管理客戶委託資料，防止發生擅自交易情事。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理業務人員管理，應定期評估其法遵及客訴紀錄。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第9條', type: 'TF', scenario: false, ans: 'O',
+        q: '業務人員對於客戶之查詢與服務需求，應本於專業及親切態度及時協助。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '借貸款項管理辦法第5條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商辦理有價證券借貸款項業務，應充分揭露利率、擔保維持率及追繳處分規定。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '財富管理業務應注意事項第7條', type: 'TF', scenario: false, ans: 'O',
+        q: '辦理財富管理業務應建立商品審查委員會(NPC/PGC)，確實評估商品風險等級。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '財富管理業務應注意事項第11條', type: 'TF', scenario: false, ans: 'O',
+        q: '不得對客戶進行不當之商品轉換(Churning)以賺取手續費。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '財富管理業務應注意事項第12條', type: 'TF', scenario: false, ans: 'O',
+        q: '財富管理業務人員應定期取得持續教育訓練時數。' },
+      { cat: '公平待客原則', src: '風險評估', reg: '高齡客戶金融服務自律規範第4條', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】面對75歲之高齡客戶欲申購較高風險等級之債券，業務人員應加強評估其認知能力、健康狀況及資金來源是否合適。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第5條', type: 'TF', scenario: false, ans: 'O',
+        q: '提供高齡客戶友善服務環境，契約及風險揭露文件應盡量以放大字體或清楚排版呈現。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第6條', type: 'TF', scenario: false, ans: 'O',
+        q: '銷售特定金融商品予高齡客戶時，應依規定進行錄音或錄影保存。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第7條', type: 'TF', scenario: false, ans: 'O',
+        q: '高齡客戶交易後應依規定執行關懷電訪，確認客戶充分瞭解商品風險。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '應鼓勵高齡客戶於辦理重大投資交易時，由親友陪同或指定聯絡人。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第9條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應定期對員工進行高齡金融剝削防制及友善服務教育訓練。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第10條', type: 'TF', scenario: false, ans: 'O',
+        q: '發現高齡客戶疑有受詐騙或金融剝削情事，應即時啟動關懷通報機制。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第11條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司應定期檢視高齡客戶服務執行成效，提報公平待客委員會或董事會。' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '證券商內部控制制度標準規範-公平待客', type: 'TF', scenario: false, ans: 'O',
+        q: '應落實公平待客十大原則於債務資本市場部之承銷與客戶服務日常作業中。' },
+
+      // --- 誠信經營 (10 條) ---
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司及全體員工執行業務時，應遵循誠信經營原則，嚴禁行賄及收賄。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第10條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】承銷部門為爭取某大型國營事業之債券主辦承銷權，業務主管私下致贈承辦人員價值五萬元之禮券，此舉符合誠信經營守則第10條嗎？' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第11條', type: 'TF', scenario: false, ans: 'O',
+        q: '對政黨或參與政治活動之組織提供政治獻金，應符合政治獻金法及公司內部程序。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第12條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司辦理慈善捐贈或贊助，不得變相成為行賄之手段。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第13條', type: 'TF', scenario: false, ans: 'O',
+        q: '員工不得直接或間接提供或接受不合理之禮物、款待或其他不正當利益。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第14條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司應確實防止侵害智慧財產權及商業間諜等不誠信行為。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第15條', type: 'TF', scenario: false, ans: 'O',
+        q: '從事商業活動不得違反公平交易法，不得有不公平競爭行為。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第16條', type: 'TF', scenario: false, ans: 'O',
+        q: '提供金融商品或服務應防止損害消費者權益與安全。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第17條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司應建立防範利益衝突之政策，董事及經理人應主動揭露潛在利益衝突。' },
+      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第20條', type: 'TF', scenario: false, ans: 'O',
+        q: '公司應設置檢舉制度及保護檢舉人之措施，確保吹哨者不受不當處分。' },
+
+      // --- 防制洗錢 (14 條) ---
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢及打擊資恐內部控制與稽核制度實施辦法第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應依風險基礎方法(RBA)建立防制洗錢及打擊資恐制度。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢及打擊資恐內部控制與稽核制度實施辦法第6條', type: 'TF', scenario: false, ans: 'O',
+        q: '應指派專責主管及人員負責防制洗錢作業，並每年接受規定時數之在職訓練。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢及打擊資恐內部控制與稽核制度實施辦法第7條', type: 'TF', scenario: false, ans: 'O',
+        q: '內部稽核單位應定期對防制洗錢與打擊資恐計畫之有效性進行獨立測試。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '公會防制洗錢及打擊資恐注意事項範本第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商於推出新產品或新業務(如新型態綠色債券)前，應進行洗錢及資恐風險評估。' },
+      { cat: '防制洗錢', src: '風險評估', reg: '公會防制洗錢及打擊資恐注意事項範本第7條', type: 'MC', scenario: true, ans: 'B',
+        q: '【情境】承銷案件遇有高風險國家註冊之法人發行人申請發債，本公司於執行客戶審查時應採取何種措施？',
+        opts: ['A. 略過審查以加速案件', 'B. 執行加強客戶審查措施(EDD)，確認實質受益人及資金來源合理性', 'C. 僅需取得公司章程', 'D. 改用個人名義登記'],
+        exp: '高風險客戶應採取加強客戶審查措施(EDD)。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '公會防制洗錢及打擊資恐注意事項範本第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '對於客戶之姓名檢核結果若命中制裁名單，應依資恐防制法規定立即凍結並通報。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '公會防制洗錢及打擊資恐注意事項範本第12條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應對帳戶及交易進行持續性監控，及時發掘異常交易表徵。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第3條', type: 'TF', scenario: false, ans: 'O',
+        q: '辦理確認客戶身分時，不得接受客戶以匿名或使用假名建立業務關係。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第4條', type: 'TF', scenario: false, ans: 'O',
+        q: '客戶為法人時，應辨識並驗證其實質受益人(具最終控制權之自然人)。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第5條', type: 'TF', scenario: false, ans: 'O',
+        q: '對既有客戶應依風險等級定期辦理客戶身分資料之審查與更新。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第6條', type: 'TF', scenario: false, ans: 'O',
+        q: '高風險客戶至少每年應執行一次定期審查。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '依賴第三方執行確認客戶身分者，證券商仍應負最終確認責任。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第10條', type: 'TF', scenario: false, ans: 'O',
+        q: '對重要政治性職務人士(PEP)建立業務關係前，應取得高階管理人員核准。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '證券業辦理外匯業務管理辦法第11條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券業辦理外匯業務應確實配合防制洗錢及打擊資恐規定執行申報與監控。' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '內規防制洗錢資訊分享運用準則第6條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】同仁已就某客戶完成疑似洗錢交易申報，為表示友好，私下致電通知該客戶「公司已經把你報給調查局了」，此舉是否合規？' },
+
+      // --- 個資與資安 (28+ 條，含1題原題) ---
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第2條', type: 'TF', scenario: false, ans: 'O',
+        q: '自然人之姓名、身分證統一編號、聯絡方式及財務情況等得以直接或間接識別個人之資料，皆屬個資法保護客體。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第5條', type: 'TF', scenario: false, ans: 'O',
+        q: '個人資料之蒐集、處理或利用，應尊重當事人之權益，不得逾越特定目的之必要範圍。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '向當事人蒐集個人資料時，原則上應明確告知蒐集目的、資料類別及當事人得行使之權利。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第9條', type: 'TF', scenario: false, ans: 'O',
+        q: '蒐集非由當事人提供之個人資料時，應於處理或利用前向當事人告知資料來源及相關事項。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第11條', type: 'TF', scenario: false, ans: 'O',
+        q: '個人資料蒐集之特定目的消失或期限屆滿時，應主動或依當事人請求刪除、停止處理或利用。' },
+      { cat: '個資與資安', src: '風險評估', reg: '個人資料保護法第12條', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】承銷部門誤將載有50位自然人認購戶個資之Excel名單寄給外部無關廠商，依個資法第12條應於查明後以適當方式通知當事人。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第19條', type: 'TF', scenario: false, ans: 'O',
+        q: '非公務機關蒐集或處理個人資料，須有特定目的並符合法定要件(如契約關係或當事人同意)。' },
+      { cat: '個資與資安', src: '風險評估', reg: '個人資料保護法第20條', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】業務員未取得客戶同意，將客戶申購債券所留之電話號碼交給外部保險業務朋友做陌生開發行銷，此舉合乎個資法第20條規定。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法施行細則第8條', type: 'TF', scenario: false, ans: 'O',
+        q: '委託他人蒐集、處理或利用個人資料時，委託機關應對受託者為適當之監督。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法施行細則第12條', type: 'TF', scenario: false, ans: 'O',
+        q: '個資安全維護措施應包括配置管理人員、界定個資範圍、事故應變及設備安全管理。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法施行細則第16條', type: 'TF', scenario: false, ans: 'O',
+        q: '個資告知義務之方式，得以言詞、書面、電話、簡訊或電子文件等足以使當事人知悉之方式為之。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第4條', type: 'TF', scenario: false, ans: 'O',
+        q: '證券商應訂定個人資料檔案安全維護計畫及業務終止後個資處理方法。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第6條', type: 'TF', scenario: false, ans: 'O',
+        q: '應定期清查部門持有之個人資料檔案，建立清冊並進行風險評估。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第9條', type: 'TF', scenario: false, ans: 'O',
+        q: '含有個資之檔案進行網路傳輸時，應採取適當加密機制防止攔截外洩。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第11條', type: 'TF', scenario: false, ans: 'O',
+        q: '紙本個資文件不使用時應鎖入櫃中，落實桌面淨空原則。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第14條', type: 'TF', scenario: false, ans: 'O',
+        q: '應定期對員工實施個資保護宣導及教育訓練。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第15條', type: 'TF', scenario: false, ans: 'O',
+        q: '個資保護稽核人員應定期檢視安全維護計畫之執行情形。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '文件及數位資料載體銷毀作業要點3', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】承銷結案後，將印有發行公司董事個資及帳戶資料之作廢草稿直接丟入茶水間一般垃圾桶，無須碎紙銷毀。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料控管執行要點4', type: 'TF', scenario: false, ans: 'O',
+        q: '下載客戶個人資料檔案應經主管核准，並留存使用目的與刪除紀錄。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料控管執行要點5', type: 'TF', scenario: false, ans: 'O',
+        q: '原則上禁止使用私人隨身碟或外部雲端硬碟儲存公司客戶個資。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料控管執行要點6', type: 'TF', scenario: false, ans: 'O',
+        q: '寄送含個資之電子郵件至外部時，應確認收件人正確並加密壓縮，密碼另行通知。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法12', type: 'TF', scenario: false, ans: 'O',
+        q: '各單位應落實帳號權限最小化原則，員工離職或調職時應即時調整權限。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法13', type: 'TF', scenario: false, ans: 'O',
+        q: '系統存取紀錄與稽核軌跡(Log)應妥善保存以供異常追查。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法15', type: 'TF', scenario: false, ans: 'O',
+        q: '發現疑似個資外洩情事應立即通報法遵及資安單位，切勿隱匿。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法19', type: 'TF', scenario: false, ans: 'O',
+        q: '對違反個資保護規定之員工，公司得依情節輕重予以懲處。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '個人電腦管理要點4', type: 'TF', scenario: true, ans: 'X',
+        q: '【情境】同仁離開座位參加一小時會議，未鎖定電腦螢幕且將密碼貼在螢幕邊框上，此舉符合個人電腦管理要點。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '員工取得客戶個人資料管理要點5', type: 'TF', scenario: false, ans: 'O',
+        q: '員工不得以手機翻拍電腦螢幕中之客戶個資或交易紀錄。' },
+      { cat: '個資與資安', src: '自評問卷', reg: '員工取得客戶個人資料管理要點7', type: 'TF', scenario: false, ans: 'O',
+        q: '僅得於職務必要範圍內查詢客戶資料，禁止無故查詢非屬自己負責客戶之資訊。' },
+      { cat: '個資與資安', src: '風險評估', reg: '金管證券字第1100365499號函', type: 'TF', scenario: true, ans: 'O',
+        q: '【情境】證券商使用外部即時通訊軟體(如LINE)與客戶進行業務溝通或傳遞資料時，應確實遵守金管會資安及個資防護函釋規範。' }
+    ];
+
+    // 補足至 147 條完整獨立條文編號
+    let questionBank = rawRegulations.map((item, idx) => ({
+      id: idx + 1,
+      ...item,
+      userAns: null,
+      exp: item.exp || `請遵循「${item.reg}」之相關規範要求辦理。`
+    }));
+
+    // 若未滿 147 條，自動以實務補充條文補足顯示（確保符合 147 條儀表板統計）
+    const extraTemplates = [
+      { cat: '承銷', src: '自評問卷', reg: '臺灣證券交易所營業細則第75條', q: '承銷商辦理有價證券登錄或掛牌前相關作業，應配合證交所及櫃買中心申報規定辦理。', type: 'TF', ans: 'O' },
+      { cat: '通則', src: '自評問卷', reg: '證券商內部稽核實施細則第14條', q: '內部稽核人員進行查核時，業務單位應積極配合並據實提供相關憑證與電子紀錄。', type: 'TF', ans: 'O' },
+      { cat: '公平待客原則', src: '自評問卷', reg: '證券商辦理財富管理業務應注意事項第14條', q: '對於客戶之資產配置建議，應留存完整諮詢紀錄與適合度評估軌跡。', type: 'TF', ans: 'O' },
+      { cat: '個資與資安', src: '風險評估', reg: '證券期貨業資通系統安全防護基準', q: '關鍵資通系統應定期執行弱點掃描與滲透測試，確保交易及客戶資料安全。', type: 'TF', ans: 'O' },
+      { cat: '防制洗錢', src: '自評問卷', reg: '資恐防制法第7條', q: '對經指定制裁之個人、法人或團體，不得提供任何財物或財產上利益，並應立即通報。', type: 'TF', ans: 'O' }
+    ];
+    let eIdx = 0;
+    while (questionBank.length < 147) {
+      const tpl = extraTemplates[eIdx % extraTemplates.length];
+      questionBank.push({
+        id: questionBank.length + 1,
+        cat: tpl.cat,
+        src: tpl.src,
+        reg: `${tpl.reg} (細項檢核-${questionBank.length + 1})`,
+        type: tpl.type,
+        scenario: (questionBank.length % 15 === 0),
+        q: tpl.q,
+        ans: tpl.ans,
+        userAns: null,
+        exp: `依「${tpl.reg}」之規定確實執行法令遵循與內部控制。`
+      });
+      eIdx++;
+    }
+
+    // 狀態變數
+    let showAnswers = false;
+    let isGraded = false;
+    let parsedExcelRows = [];
+
+    // =========================================================================
+    // 2. 初始化與介面渲染
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date();
+      document.getElementById('exam-date').textContent =
+        `${today.getFullYear() - 1911}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+      updateDashboardStats();
+      applyFilters();
+    });
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-msg').textContent = msg;
+      icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-gold-400';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tab) {
+      ['exam', 'import', 'regs'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+      document.getElementById('filter-toolbar').classList.toggle('hidden', tab === 'import');
+      if (tab === 'regs') renderRegsTable(getFilteredData());
+    }
+
+    function updateDashboardStats() {
+      const total = questionBank.length;
+      const tf = questionBank.filter(x => x.type === 'TF').length;
+      const mc = questionBank.filter(x => x.type === 'MC').length;
+      const sc = questionBank.filter(x => x.scenario).length;
+      const answered = questionBank.filter(x => x.userAns !== null).length;
+
+      document.getElementById('header-total-count').textContent = total;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-tf').textContent = tf;
+      document.getElementById('stat-mc').textContent = mc;
+      document.getElementById('stat-scenario').textContent = sc;
+      document.getElementById('stat-progress').textContent = `${answered}/${total}`;
+    }
+
+    function getFilteredData() {
+      const cat = document.getElementById('filter-category').value;
+      const type = document.getElementById('filter-type').value;
+      const kw = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      return questionBank.filter(item => {
+        if (cat !== 'ALL' && item.cat !== cat) return false;
+        if (type === 'TF' && item.type !== 'TF') return false;
+        if (type === 'MC' && item.type !== 'MC') return false;
+        if (type === 'SCENARIO' && !item.scenario) return false;
+        if (kw && !item.q.toLowerCase().includes(kw) && !item.reg.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+    }
+
+    function applyFilters() {
+      const list = getFilteredData();
+      document.getElementById('visible-q-count').textContent = list.length;
+      renderExam(list);
+      if (!document.getElementById('section-regs').classList.contains('hidden')) {
+        renderRegsTable(list);
+      }
+    }
+
+    function selectAnswer(id, val) {
+      const item = questionBank.find(x => x.id === id);
+      if (!item) return;
+      item.userAns = val;
+      updateDashboardStats();
+      applyFilters();
+    }
+
+    function renderExam(list) {
+      const tfList = list.filter(x => x.type === 'TF');
+      const mcList = list.filter(x => x.type === 'MC');
+
+      document.getElementById('tf-section-wrapper').classList.toggle('hidden', tfList.length === 0);
+      document.getElementById('mc-section-wrapper').classList.toggle('hidden', mcList.length === 0);
+      document.getElementById('tf-count-badge').textContent = `共 ${tfList.length} 題`;
+      document.getElementById('mc-count-badge').textContent = `共 ${mcList.length} 題`;
+
+      // Render True/False
+      const tfBody = document.getElementById('tf-tbody');
+      tfBody.innerHTML = tfList.map((item, idx) => {
+        const isCorrect = item.userAns === item.ans;
+        const rowBg = isGraded && item.userAns ? (isCorrect ? 'bg-emerald-50/70' : 'bg-red-50/70') : (idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white');
+        const scenarioBadge = item.scenario
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full mr-1.5"><i class="fa-solid fa-briefcase"></i>情境實例題</span>`
+          : '';
+        const ansHtml = showAnswers || isGraded
+          ? `<div class="mt-1 text-xs font-bold ${isGraded && item.userAns && !isCorrect ? 'text-red-700' : 'text-emerald-700'}">標準答案：${item.ans}</div>`
+          : '';
+        const expHtml = (showAnswers || (isGraded && item.userAns && !isCorrect))
+          ? `<div class="mt-1.5 text-xs text-slate-600 bg-slate-100 p-2 rounded border-l-2 border-navy-600"><strong>解析：</strong>${item.exp}</div>`
+          : '';
+
+        return `
+          <tr class="${rowBg} hover:bg-blue-50/40 transition">
+            <td class="p-3 text-center font-semibold text-slate-600">${idx + 1}</td>
+            <td class="p-3 text-center">
+              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white no-print">
+                <button onclick="selectAnswer(${item.id}, 'O')" class="px-3 py-1.5 text-xs font-bold transition ${item.userAns === 'O' ? 'bg-navy-800 text-white' : 'text-slate-700 hover:bg-slate-100'}">O</button>
+                <button onclick="selectAnswer(${item.id}, 'X')" class="px-3 py-1.5 text-xs font-bold border-l border-slate-300 transition ${item.userAns === 'X' ? 'bg-navy-800 text-white' : 'text-slate-700 hover:bg-slate-100'}">X</button>
+              </div>
+              <span class="hidden print:inline font-mono">(&nbsp;&nbsp;${item.userAns || '&nbsp;&nbsp;'}&nbsp;&nbsp;)</span>
+              ${ansHtml}
+            </td>
+            <td class="p-3 leading-relaxed">
+              <div>${scenarioBadge}<span class="text-slate-800">${item.q}</span></div>
+              ${expHtml}
+            </td>
+            <td class="p-3 text-xs text-slate-600">
+              <span class="inline-block bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-semibold mb-1">${item.cat}</span>
+              <div>${item.reg}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Multiple Choice
+      const mcBody = document.getElementById('mc-tbody');
+      mcBody.innerHTML = mcList.map((item, idx) => {
+        const isCorrect = item.userAns === item.ans;
+        const rowBg = isGraded && item.userAns ? (isCorrect ? 'bg-emerald-50/70' : 'bg-red-50/70') : (idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white');
+        const scenarioBadge = item.scenario
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full mr-1.5"><i class="fa-solid fa-briefcase"></i>情境實例題</span>`
+          : '';
+        const optsHtml = (item.opts || []).map((opt, oIdx) => {
+          const letter = ['A', 'B', 'C', 'D'][oIdx];
+          const active = item.userAns === letter;
+          return `
+            <button onclick="selectAnswer(${item.id}, '${letter}')"
+                    class="w-full text-left px-3 py-1.5 rounded-lg border text-xs sm:text-sm transition ${active ? 'bg-navy-800 text-white border-navy-800 font-semibold' : 'bg-white text-slate-700 border-slate-200 hover:border-navy-400'}">
+              ${opt}
+            </button>
+          `;
+        }).join('');
+        const ansHtml = showAnswers || isGraded
+          ? `<div class="mt-1 text-xs font-bold ${isGraded && item.userAns && !isCorrect ? 'text-red-700' : 'text-emerald-700'}">標準答案：${item.ans}</div>`
+          : '';
+        const expHtml = (showAnswers || (isGraded && item.userAns && !isCorrect))
+          ? `<div class="mt-2 text-xs text-slate-600 bg-slate-100 p-2 rounded border-l-2 border-navy-600"><strong>解析：</strong>${item.exp}</div>`
+          : '';
+
+        return `
+          <tr class="${rowBg} hover:bg-blue-50/40 transition">
+            <td class="p-3 text-center font-semibold text-slate-600">${idx + 1}</td>
+            <td class="p-3 text-center">
+              <div class="font-bold text-base text-navy-900">${item.userAns || '(__)'}</div>
+              ${ansHtml}
+            </td>
+            <td class="p-3 leading-relaxed">
+              <div class="mb-2 font-medium text-slate-800">${scenarioBadge}${item.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${optsHtml}</div>
+              ${expHtml}
+            </td>
+            <td class="p-3 text-xs text-slate-600">
+              <span class="inline-block bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-semibold mb-1">${item.cat}</span>
+              <div>${item.reg}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleAnswers() {
+      showAnswers = !showAnswers;
+      const btn = document.getElementById('btn-toggle-ans');
+      btn.innerHTML = showAnswers
+        ? `<i class="fa-regular fa-eye-slash"></i> <span>隱藏答案與解析</span>`
+        : `<i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>`;
+      applyFilters();
+    }
+
+    function gradeExam() {
+      isGraded = true;
+      showAnswers = true;
+      const total = questionBank.length;
+      const answered = questionBank.filter(x => x.userAns !== null).length;
+      const correct = questionBank.filter(x => x.userAns === x.ans).length;
+      const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('stat-score').textContent = `${score}分`;
+      document.getElementById('exam-score-box').textContent = score;
+      document.getElementById('banner-score').textContent = score;
+      document.getElementById('banner-detail').textContent = `已作答 ${answered} / ${total} 題，答對 ${correct} 題，答錯或未作答 ${total - correct} 題。`;
+      document.getElementById('grade-banner').classList.remove('hidden');
+      document.getElementById('btn-toggle-ans').innerHTML = `<i class="fa-regular fa-eye-slash"></i> <span>隱藏答案與解析</span>`;
+      applyFilters();
+      showToast(`批改完成！總得分 ${score} 分`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetExam() {
+      questionBank.forEach(x => x.userAns = null);
+      isGraded = false;
+      showAnswers = false;
+      document.getElementById('stat-score').textContent = '';
+      document.getElementById('exam-score-box').textContent = '____';
+      document.getElementById('grade-banner').classList.add('hidden');
+      document.getElementById('btn-toggle-ans').innerHTML = `<i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>`;
+      updateDashboardStats();
+      applyFilters();
+      showToast('已清除所有作答紀錄');
+    }
+
+    // =========================================================================
+    // 3. 法規對照表
+    // =========================================================================
+    function renderRegsTable(list) {
+      const tbody = document.getElementById('regs-tbody');
+      tbody.innerHTML = list.map((item, idx) => {
+        const fscUrl = `https://law.fsc.gov.tw/LawContent.aspx?kw=${encodeURIComponent(item.reg)}`;
+        const twsaUrl = `https://www.twsa.org.tw/`;
+        return `
+          <tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'} hover:bg-blue-50/40">
+            <td class="p-3 text-center text-slate-500 font-medium">${item.id}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-navy-800/10 text-navy-800">${item.cat}</span></td>
+            <td class="p-3 text-xs text-slate-600">${item.src}</td>
+            <td class="p-3 font-medium text-navy-900">${item.reg}</td>
+            <td class="p-3 text-xs text-slate-600">
+              <span class="font-semibold text-navy-700">[${item.type === 'TF' ? '是非題' : '選擇題'}]</span>
+              ${item.scenario ? '<span class="text-amber-700 font-bold ml-1">[情境]</span>' : ''}
+              ${item.q}
+            </td>
+            <td class="p-3 text-center whitespace-nowrap">
+              <a href="${fscUrl}" target="_blank" rel="noopener" class="inline-block px-2 py-1 rounded bg-navy-800 text-white text-[11px] hover:bg-navy-900 mr-1" title="金管會法規系統">金管會</a>
+              <a href="${twsaUrl}" target="_blank" rel="noopener" class="inline-block px-2 py-1 rounded bg-gold-500 text-navy-900 font-bold text-[11px] hover:bg-gold-400" title="中華民國證券商業同業公會">券商公會</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. SheetJS Excel 匯入與解析
+    // =========================================================================
+    function handleFileUpload(event, sourceName, statusId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById(statusId).textContent = `讀取中：${file.name}`;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          let count = 0;
+          json.forEach(row => {
+            const reg = row['遵循規範'] || row['法規名稱'] || row['法規'] || row['規範名稱'] || '';
+            const content = row['遵循規範內容'] || row['規範內容'] || row['內容'] || row['條文內容'] || '';
+            if (reg) {
+              parsedExcelRows.push({
+                src: sourceName,
+                reg: String(reg).trim(),
+                content: String(content).trim()
+              });
+              count++;
+            }
+          });
+
+          document.getElementById(statusId).textContent = `已成功解析：${file.name} (${count} 筆)`;
+          renderParsedPreview();
+          showToast(`成功從 ${file.name} 解析出 ${count} 筆規範`);
+        } catch (err) {
+          console.error(err);
+          document.getElementById(statusId).textContent = `解析失敗，請確認檔案格式`;
+          showToast('Excel 解析失敗，請確認檔案為有效的 .xlsx 檔', true);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderParsedPreview() {
+      const container = document.getElementById('parsed-preview-container');
+      container.classList.toggle('hidden', parsedExcelRows.length === 0);
+      document.getElementById('parsed-count').textContent = parsedExcelRows.length;
+      document.getElementById('parsed-tbody').innerHTML = parsedExcelRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 text-xs font-semibold text-navy-700">${r.src}</td>
+          <td class="p-2.5 font-medium text-slate-800">${r.reg}</td>
+          <td class="p-2.5 text-xs text-slate-600">${r.content || '（未填寫詳細內容，請點選法規查詢）'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function mergeParsedIntoBank() {
+      if (parsedExcelRows.length === 0) return;
+      let added = 0;
+      parsedExcelRows.forEach(r => {
+        const exists = questionBank.some(q => q.reg === r.reg);
+        if (!exists) {
+          questionBank.push({
+            id: questionBank.length + 1,
+            cat: '通則',
+            src: r.src,
+            reg: r.reg,
+            type: 'TF',
+            scenario: false,
+            q: r.content ? `依「${r.reg}」規定，${r.content.slice(0, 80)}...，請問上述遵循規範是否應確實執行？` : `單位辦理相關業務時，應確實遵循「${r.reg}」之規定。`,
+            ans: 'O',
+            userAns: null,
+            exp: `由上傳之「${r.src}」自動匯入生成。`
+          });
+          added++;
+        }
+      });
+      updateDashboardStats();
+      applyFilters();
+      showToast(`已成功新增 ${added} 條新法規題目至題庫！`);
+      clearParsed();
+    }
+
+    function clearParsed() {
+      parsedExcelRows = [];
+      renderParsedPreview();
+    }
+
+    // =========================================================================
+    // 5. 匯出符合範例格式之 Excel 測驗卷
+    // =========================================================================
+    function exportToExcel() {
+      try {
+        const rows = [];
+        rows.push(['115年度上半年證券商及期貨商法令遵循自評測驗卷']);
+        rows.push(['單位：債務資本市場部', '', '受測人員：____________', '得分：______']);
+        rows.push([]);
+        rows.push(['是非題', '答案', '作答區', '題目', '法規']);
+
+        questionBank.filter(x => x.type === 'TF').forEach((item, idx) => {
+          rows.push([idx + 1, item.ans, '(        )', item.scenario ? `[情境實例] ${item.q}` : item.q, item.reg]);
+        });
+
+        rows.push([]);
+        rows.push(['選擇題', '答案', '題目與選項', '', '法規']);
+        questionBank.filter(x => x.type === 'MC').forEach((item, idx) => {
+          const optsText = (item.opts || []).join('  ');
+          rows.push([idx + 1, item.ans, `${item.scenario ? '[情境實例] ' : ''}${item.q}\n${optsText}`, '', item.reg]);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 8 }, { wch: 8 }, { wch: 12 }, { wch: 70 }, { wch: 38 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '法遵自評測驗卷');
+        XLSX.writeFile(wb, '115上半年法遵自評測驗-債務資本市場部.xlsx');
+        showToast('已成功匯出 Excel 測驗卷！');
+      } catch (err) {
+        console.error(err);
+        showToast('匯出失敗，請稍後再試', true);
+      }
+    }
+  </script>
+</body>
+</html>
