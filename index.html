@@ -112,6 +112,51 @@
       .toolbar-actions button { justify-content: center; }
       .toolbar-actions #answered-count { text-align: center; align-self: center; }
     }
+
+    /* 人性化排版：閱讀間距、觸控目標、黏性工具列 */
+    @media screen {
+      .exam-table td { padding: 14px 12px; vertical-align: top; }
+      .exam-table td:nth-child(1) { font-size: 16px; color: #112240; padding-top: 16px; }
+      .exam-table td:nth-child(3) { font-size: 15.5px; line-height: 1.75; }
+      .exam-table td:nth-child(4) { line-height: 1.65; padding-top: 16px; }
+      .exam-table td:nth-child(2) button {
+        min-width: 46px; padding: 9px 14px !important; font-size: 14px !important;
+      }
+      .exam-table td:nth-child(3) button {
+        padding: 10px 14px !important; font-size: 14.5px !important; line-height: 1.6;
+      }
+      .exam-table td:nth-child(3) .grid { gap: 8px; }
+      #back-to-top {
+        position: fixed; right: 20px; bottom: 24px; z-index: 40;
+        width: 46px; height: 46px; border-radius: 9999px;
+        background: #112240; color: #fff; box-shadow: 0 6px 18px rgba(10,25,47,.3);
+      }
+      #mobile-bar { display: none; }
+    }
+    @media screen and (min-width: 768px) {
+      #filter-toolbar {
+        position: sticky; top: 49px; z-index: 20;
+        box-shadow: 0 8px 20px -10px rgba(10,25,47,.25);
+      }
+    }
+    @media screen and (max-width: 767px) {
+      body { padding-bottom: 78px; }
+      #back-to-top { display: none; }
+      #mobile-bar {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: #112240; color: #fff;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        box-shadow: 0 -6px 18px rgba(10,25,47,.3);
+      }
+      #mobile-bar button {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-size: 11px; padding: 6px 2px; border-radius: 10px;
+      }
+      #mobile-bar button:active { background: rgba(255,255,255,.15); }
+      #mobile-bar i { font-size: 17px; color: #d4af37; }
+      .exam-table tr { margin-bottom: 10px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+    }
     @media print {
       .no-print { display: none !important; }
       .exam-table-wrapper { display: block; }
@@ -186,7 +231,7 @@
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4">
 
     <!-- Toolbar (Shown on Exam & Regs tabs) -->
     <div id="filter-toolbar" class="glass-card rounded-2xl p-4 mb-4 no-print">
@@ -239,7 +284,7 @@
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-900 text-sm font-bold transition shadow-sm">
             <i class="fa-solid fa-print"></i> 列印測驗卷
           </button>
-          <span id="answered-count" class="text-sm font-semibold text-navy-900 px-1">已作答 0/147</span>
+          <span id="answered-count" class="text-sm font-semibold text-navy-900 bg-slate-100 border border-slate-300 rounded-full px-3 py-1.5">已作答 0/147</span>
           <button onclick="gradeExam()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
             <i class="fa-solid fa-check-double text-gold-400"></i> 交卷批改
@@ -249,6 +294,10 @@
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-200 text-xs text-slate-500">
         <span id="bank-version">題庫版本：讀取中…</span>
         <span id="shuffle-note"></span>
+        <span>跳至：
+          <a href="#tf-section-wrapper" class="text-navy-700 underline">是非題</a>／
+          <a href="#mc-section-wrapper" class="text-navy-700 underline">選擇題</a>
+        </span>
         <span>最新法規查詢：
           <a href="https://law.fsc.gov.tw/" target="_blank" rel="noopener" class="text-navy-700 underline">金管會主管法規共用系統</a>／
           <a href="https://www.twsa.org.tw/" target="_blank" rel="noopener" class="text-navy-700 underline">券商公會</a>
@@ -422,6 +471,16 @@
     </section>
 
   </main>
+
+  <button id="back-to-top" class="no-print" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂部">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+  <nav id="mobile-bar" class="no-print">
+    <button onclick="shuffleQuestions()"><i class="fa-solid fa-shuffle"></i>隨機重出</button>
+    <button onclick="toggleAnswers()"><i class="fa-regular fa-eye"></i>顯示答案</button>
+    <button onclick="exportToExcel()"><i class="fa-solid fa-file-arrow-down"></i>下載試算表</button>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i>回頂部</button>
+  </nav>
 
   <footer class="bg-navy-900 text-slate-400 text-xs py-5 text-center mt-10 no-print">
     <div class="max-w-7xl mx-auto px-4">
