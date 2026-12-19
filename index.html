@@ -56,6 +56,20 @@
       .print-only { display: none; }
     }
 
+    /* 平板版：縮小法規欄、工具列按鈕整齊排列 */
+    @media screen and (min-width: 768px) and (max-width: 1100px) {
+      .exam-table td:nth-child(4), .exam-table th:nth-child(4) { width: 180px !important; }
+      .exam-table td:nth-child(3) { font-size: 14px; }
+      .toolbar-actions {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr);
+        width: 100%;
+      }
+      .toolbar-actions button { justify-content: center; white-space: nowrap; }
+      .toolbar-actions #answered-count { text-align: center; align-self: center; }
+      .toolbar-filters { width: 100%; }
+      .toolbar-filters input { flex: 1; width: auto !important; }
+    }
     /* 手機版：表格改卡片式，避免欄位被擠壓拉高 */
     @media screen and (max-width: 767px) {
       .exam-table thead, .regs-table thead { display: none; }
