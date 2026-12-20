@@ -1238,7 +1238,7 @@
         seen.add(key);
         const match = builtInBank.find(q => norm(q.reg) === norm(r.reg));
         if (match) {
-          generated.push({ ...match, src: r.src, userAns: null });
+          generated.push({ ...match, src: r.src, userAns: null, sourceContent: r.content });
         } else {
           generated.push({
             cat: '通則',
@@ -1249,11 +1249,57 @@
             q: r.content ? `依「${r.reg}」規定，${r.content}` : `單位辦理相關業務時，應確實遵循「${r.reg}」之規定。`,
             ans: 'O',
             userAns: null,
-            exp: `依「${r.reg}」之規定確實執行法令遵循與內部控制。`
+            exp: `依「${r.reg}」之規定確實執行法令遵循與內部控制。`,
+            sourceContent: r.content
           });
         }
       });
-      questionBank = generated;
+      // 是非與選擇比例 7：3
+      const targetMc = Math.round(generated.length * 0.3);
+      const shuffleArr = (arr) => {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      let mcCount = generated.filter(x => x.type === 'MC').length;
+      if (mcCount < targetMc && generated.length >= 4) {
+        const candidates = shuffleArr(generated.filter(x => x.type === 'TF'));
+        for (const item of candidates) {
+          if (mcCount >= targetMc) break;
+          const correctText = (item.sourceContent || item.exp || item.q).trim();
+          const distractors = shuffleArr(generated.filter(x => x !== item))
+            .map(x => (x.sourceContent || x.exp || x.q).trim())
+            .filter((t, i, arr) => t && t !== correctText && arr.indexOf(t) === i)
+            .slice(0, 3);
+          if (distractors.length < 3) continue;
+          const options = shuffleArr([correctText, ...distractors]);
+          item.type = 'MC';
+          item.q = `下列何者符合「${item.reg}」之規定？`;
+          item.opts = options.map((t, i) => `${['A', 'B', 'C', 'D'][i]}. ${t}`);
+          item.ans = ['A', 'B', 'C', 'D'][options.indexOf(correctText)];
+          item.scenario = false;
+          mcCount++;
+        }
+      } else if (mcCount > targetMc) {
+        const excess = shuffleArr(generated.filter(x => x.type === 'MC'));
+        for (const item of excess) {
+          if (mcCount <= targetMc) break;
+          const correctOpt = (item.opts || []).find(o => o.startsWith(item.ans + '.')) || '';
+          item.type = 'TF';
+          item.q = correctOpt.replace(/^[A-D]\.\s*/, '') || item.q;
+          item.opts = undefined;
+          item.ans = 'O';
+          mcCount--;
+        }
+      }
+      // 是非題在前、選擇題在後
+      questionBank = [
+        ...generated.filter(x => x.type === 'TF'),
+        ...generated.filter(x => x.type === 'MC')
+      ];
       questionBank.forEach((x, idx) => { x.id = idx + 1; });
       isGraded = false;
       showAnswers = false;
