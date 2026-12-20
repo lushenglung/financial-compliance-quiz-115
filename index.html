@@ -510,367 +510,7 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // 1. 完整 147 條法規題庫資料建構（含 4 題範例原題 + 30+ 題情境實例題）
-    // =========================================================================
-    const rawRegulations = [
-      // --- 範例原題 (置於各分類首筆或對應位置) ---
-      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司子公司間進行共同行銷管理辦法第10條', type: 'TF', scenario: false, ans: 'O',
-        q: '各子公司間辦理共同行銷，於交易契約或文件上應明確揭露「該項金融商品或服務係由該提供之子公司所提供，並與其他子公司無涉」。',
-        exp: '依金控子公司間進行共同行銷管理辦法第10條規定，共同行銷時應明確揭露商品提供主體，避免客戶誤認。' },
-      { cat: '個資與資安', src: '風險評估', reg: '資通安全事件通報應變作業注意事項4', type: 'TF', scenario: false, ans: 'X',
-        q: '發生資通安全事件時，受影響單位應於知悉後「24小時」內完成初步通報即可，無須於30分鐘內向資安單位通報。',
-        exp: '錯誤。依公司資通安全事件通報應變作業注意事項，知悉資安事件應於30分鐘內完成內部通報，重大事件並須依主管機關規定期限通報。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商負責人與業務人員管理規則第14條', type: 'MC', scenario: false, ans: 'B',
-        q: '關於證券商業務人員職前訓練與在職訓練之敘述，下列何者正確？',
-        opts: ['A. 業務人員僅須參加職前訓練，在職期間無須再參加訓練', 'B. 初任業務人員應於半年內參加職前訓練，在職人員應每三年參加在職訓練', 'C. 在職訓練可由業務人員自行閱讀法規取代，無須取得證明', 'D. 僅有高階主管須參加在職訓練'],
-        exp: '依證券商負責人與業務人員管理規則第14條，初任及離職滿二年後再任之業務人員應參加職前訓練；在職人員應每三年參加在職訓練。' },
-      { cat: '利害關係人', src: '風險評估', reg: '金控法第45條', type: 'MC', scenario: false, ans: 'D',
-        q: '依金融控股公司法第45條及相關函釋，下列何者屬於「實質利害關係人」或授信以外交易規範對象之判斷重點？',
-        opts: ['A. 僅限本公司董事長本人', 'B. 僅限持股超過50%之子公司', 'C. 不包含本公司經理人之二親等以內親屬', 'D. 凡與本公司具有控制從屬關係、負責人/大股東及其關係人所控制之企業，皆可能納入重度決議及條件不得優於其他同類對象之規範'],
-        exp: '金控法第45條嚴格規範與利害關係人進行授信以外交易之條件及董事會重度決議程序。' },
-
-      // --- 承銷 (28 條) ---
-      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第4條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理承銷業務前，應先報經主管機關核准，並於營業場所揭示相關許可證明文件。' },
-      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第19條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】債務資本市場部承銷某公司可轉換公司債時，因市場買氣冷清，主管指示將剩餘未售出之額度先以本公司資金全數買進並私下承諾發行公司日後買回。此舉是否符合證券商管理規則第19條？',
-        exp: '錯誤。證券商不得與發行人為保本或約定買回等不當利益約定。' },
-      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第25條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商承銷有價證券時，應依規定評估發行公司之財務業務狀況，並據實編製評估報告。' },
-      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第26條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】主辦承銷商在評估某檔綠色債券發行案時，明知發行人近期有重大環保裁罰，卻在公開說明書評估報告中略而不提以利順利發行。此舉合乎規定嗎？',
-        exp: '錯誤。承銷商應善盡善良管理人注意義務，重大風險事項須據實揭露。' },
-      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第28條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理承銷業務，應將所收取之承銷報酬及代收股款/債款分別專戶存儲，不得流用。' },
-      { cat: '承銷', src: '風險評估', reg: '證券商管理規則第35-1條', type: 'MC', scenario: true, ans: 'C',
-        q: '【情境】某銀行為本公司之利害關係人，擬委託本公司主辦其一般順位金融債券承銷案，依證券商管理規則第35-1條，本公司應注意何事？',
-        opts: ['A. 可直接承作無須任何審查', 'B. 絕對禁止承作', 'C. 應確認符合主管機關對於集團或利害關係人有價證券承銷與財務利益衝突防範之規定', 'D. 僅需部門主管口頭同意'],
-        exp: '應遵循利益衝突防範及利害關係人交易規定。' },
-      { cat: '承銷', src: '自評問卷', reg: '證券商管理規則第37條', type: 'TF', scenario: false, ans: 'X',
-        q: '證券商從事承銷業務人員得同時兼任自營部門交易員，以提升部門間之資訊交流與獲利。',
-        exp: '錯誤。承銷與自營之間必須落實防火牆(Chinese Wall)區隔，避免利益衝突。' },
-      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第4-1條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理詢價圈購或競價拍賣承銷案件，應依公會辦法落實配售資訊申報與紀錄保存。' },
-      { cat: '承銷', src: '風險評估', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第4-2條', type: 'MC', scenario: true, ans: 'A',
-        q: '【情境】承銷部門承辦普通公司債銷售時，客戶要求將配售之債券直接轉至其親友名下帳戶，承銷商應如何處理？',
-        opts: ['A. 應予拒絕，並嚴格遵守不得有虛偽人頭戶或規避配售限制之情事', 'B. 只要雙方簽署切結書即可配合', 'C. 視客戶貢獻度決定', 'D. 私下協助過戶不留紀錄'],
-        exp: '承銷配售須確認實際受益人與配售對象資格，嚴禁人頭戶。' },
-      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第5-2條', type: 'TF', scenario: false, ans: 'O',
-        q: '承銷商辦理有價證券承銷，應於公開資訊觀測站及公會規定之平台公告承銷價格及相關作業時程。' },
-      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第5-3條', type: 'TF', scenario: false, ans: 'O',
-        q: '辦理普通公司債承銷案件，其配售方式與公告程序應依公會承銷處理辦法第5-3條規定辦理。' },
-      { cat: '承銷', src: '風險評估', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第21-2條', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】承銷商受託辦理轉換公司債(CB)詢價圈購時，發現某法人圈購人為發行公司之董事，應依規定予以剔除，不得配售予關係人。' },
-      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第32條', type: 'TF', scenario: false, ans: 'O',
-        q: '承銷商辦理詢價圈購時，應將圈購單及配售名單等相關資料妥善保存以備查核。' },
-      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第36條', type: 'TF', scenario: false, ans: 'X',
-        q: '承銷商得於詢價圈購截止前，將目前圈購倍數與其他投資人之圈購價格洩漏給特定大戶。' },
-      { cat: '承銷', src: '風險評估', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第43-1條', type: 'MC', scenario: false, ans: 'B',
-        q: '有關承銷商配售予特定關係人或內部人之限制，依第43-1條規定，下列何者正確？',
-        opts: ['A. 員工可優先無限制認購', 'B. 應遵守禁止配售對象名單及檢核程序', 'C. 僅適用於上市櫃股票，不適用於債券', 'D. 只要董事長核准即可例外'],
-        exp: '承銷配售須嚴格控管禁止配售對象。' },
-      { cat: '承銷', src: '自評問卷', reg: '中華民國證券商業同業公會證券商承銷或再行銷售有價證券處理辦法第73條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理承銷或再行銷售有價證券，其相關作業程序應納入內部控制制度並確實執行。' },
-      { cat: '承銷', src: '自評問卷', reg: '公會輔導自律規則第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商輔導發行公司申請有價證券上市櫃或募資，應本於誠實信用及專業原則辦理。' },
-      { cat: '承銷', src: '自評問卷', reg: '公會輔導自律規則第4條', type: 'TF', scenario: false, ans: 'O',
-        q: '承銷商應指派具備資格之輔導人員執行輔導作業，並定期作成輔導紀錄。' },
-      { cat: '承銷', src: '風險評估', reg: '公會輔導自律規則第4-2條', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】承銷部門輔導某科技公司發行公司債期間，發現公司有未經核准之大額資金貸與他人情事，輔導人員應即時提醒公司改正並留存書面評估紀錄。' },
-      { cat: '承銷', src: '自評問卷', reg: '公會輔導自律規則第24-1條', type: 'TF', scenario: false, ans: 'X',
-        q: '輔導人員得接受受輔導發行公司所贈與之高價禮品或海外旅遊招待，只要不影響最終定價即可。' },
-      { cat: '承銷', src: '自評問卷', reg: '承銷契約應行記載事項要點第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '承銷契約應明定承銷方式、承銷總額、承銷價格、承銷報酬及雙方權利義務事項。' },
-      { cat: '承銷', src: '自評問卷', reg: '詢價圈購配售辦法第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '承銷商辦理詢價圈購配售作業，應訂定合理且公平之配售原則並確實依原則執行。' },
-      { cat: '承銷', src: '風險評估', reg: '證券交易法第155條', type: 'MC', scenario: true, ans: 'A',
-        q: '【情境】某承銷案件掛牌後，承銷部門同仁受友人委託，連續以高價買入並與特定帳戶對敲製造交易活絡假象，此舉已涉及違反證券交易法何種規定？',
-        opts: ['A. 第155條操縱市場罪', 'B. 第157條短線交易', 'C. 僅屬行政違規，無刑事責任', 'D. 公平交易法'],
-        exp: '證券交易法第155條嚴禁意圖抬高或壓低集中交易市場某種有價證券之交易價格等操縱行為。' },
-      { cat: '承銷', src: '自評問卷', reg: '櫃買中心興櫃審查準則第10條', type: 'TF', scenario: false, ans: 'O',
-        q: '推薦證券商辦理興櫃相關審查或債券業務，應確認發行人符合資訊揭露及法遵條件。' },
-      { cat: '承銷', src: '自評問卷', reg: '公開發行公司取得或處分資產處理準則第31條', type: 'TF', scenario: false, ans: 'O',
-        q: '公開發行公司取得或處分資產達公告申報標準者，承銷輔導時應注意其是否依規定辦理公告。' },
-      { cat: '承銷', src: '風險評估', reg: '證券業辦理外匯業務管理辦法第22條', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】債務資本市場部承銷外幣計價國際板債券(寶島債/美元債)涉及外匯業務者，應確實遵守中央銀行「證券業辦理外匯業務管理辦法」及申報規定。' },
-      { cat: '承銷', src: '自評問卷', reg: '證券商承銷有價證券承銷商評估報告應行記載事項要點', type: 'TF', scenario: false, ans: 'O',
-        q: '承銷商出具之評估報告，內容應涵蓋產業概況、財務分析及風險因素評估。' },
-      { cat: '承銷', src: '自評問卷', reg: '外國發行人募集與發行有價證券處理準則', type: 'TF', scenario: false, ans: 'O',
-        q: '承辦外國發行人在臺募集與發行債券案件，應依規定檢視註冊地法令及資訊揭露義務。' },
-
-      // --- 通則 (20 條，含1題原題) ---
-      { cat: '通則', src: '風險評估', reg: '證券商使用模型管理作業應行注意事項第6條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商使用訂價或風險管理模型時，應定期進行模型驗證與有效性評估並留存紀錄。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商管理規則第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應訂定健全之內部控制制度，並由專責單位定期檢視與修訂。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商負責人與業務人員管理規則第4條', type: 'TF', scenario: false, ans: 'O',
-        q: '擔任證券商業務人員者，應取得主管機關認可之業務人員資格並完成登記後始得執行業務。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商負責人與業務人員管理規則第15條', type: 'TF', scenario: false, ans: 'O',
-        q: '業務人員執行職務時，應本於誠實及信用原則，不得有虛偽、詐欺或其他足致他人誤信之行為。' },
-      { cat: '通則', src: '風險評估', reg: '證券商負責人與業務人員管理規則第18條', type: 'MC', scenario: true, ans: 'C',
-        q: '【情境】債券承銷業務員小陳以私人LINE群組向投資人保證某檔公司債「絕對無違約風險、穩賺不賠」，請問小陳違反何項規定？',
-        opts: ['A. 未違反任何規定', 'B. 僅違反內部考勤規定', 'C. 違反證券商負責人與業務人員管理規則第18條禁止行為（對有價證券漲跌或獲利作保證）', 'D. 違反勞基法'],
-        exp: '第18條明確禁止業務人員對有價證券之價值或獲利作保證。' },
-      { cat: '通則', src: '自評問卷', reg: '職工兼任兼職辦法第5條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】業務人員於下班時間未經公司核准，擅自兼任某外部顧問公司董事並支領報酬，只要不影響白天上班即可免予申報。' },
-      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第7條', type: 'TF', scenario: false, ans: 'O',
-        q: '金融機構應建立洗錢防制內部控制與稽核制度，並指派高階主管擔任專責主管。' },
-      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理業務應進行確認客戶身分程序(CDD)，相關紀錄至少應保存五年。' },
-      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第10條', type: 'TF', scenario: false, ans: 'O',
-        q: '對重要政治性職務人士(PEP)及其家庭成員，應執行加強客戶審查措施。' },
-      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第12條', type: 'TF', scenario: false, ans: 'O',
-        q: '達一定金額以上之通貨交易，應向法務部調查局申報。' },
-      { cat: '通則', src: '自評問卷', reg: '洗錢防制法第13條', type: 'TF', scenario: false, ans: 'O',
-        q: '對疑似洗錢或資恐交易，應依規定向法務部調查局申報。' },
-      { cat: '通則', src: '自評問卷', reg: '內部人員開戶委託買賣管理辦法第2條(證交所)', type: 'TF', scenario: false, ans: 'O',
-        q: '公司內部人員開戶委託買賣有價證券，應依規定於本公司開戶或經核准辦理。' },
-      { cat: '通則', src: '自評問卷', reg: '內部人員開戶委託買賣管理辦法第3條(櫃買)', type: 'TF', scenario: false, ans: 'O',
-        q: '內部人員委託買賣上櫃有價證券，應遵循利益衝突迴避及禁止搶單規定。' },
-      { cat: '通則', src: '風險評估', reg: '內部人員開戶委託買賣管理辦法第4條(外國有價證券第8-1條)', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】承銷部門員工利用其職務上知悉客戶即將發行海外可轉債之未公開訊息，透過親屬帳戶先行於國外買進該公司股票，此舉符合內部人員交易管理規範。' },
-      { cat: '通則', src: '自評問卷', reg: '期貨交易輔助人注意事項第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商兼營期貨交易輔助業務時，應指派具備期貨業務員資格者辦理。' },
-      { cat: '通則', src: '自評問卷', reg: '期貨交易輔助人注意事項第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '期貨交易輔助人應明確揭露其受託辦理之業務範圍，不得逾越核准項目。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商內部控制制度標準規範CA-11210', type: 'TF', scenario: false, ans: 'O',
-        q: '部門印鑑與有價證券憑證之保管及使用，應依內控標準規範落實牽制原則與用印登記。' },
-      { cat: '通則', src: '自評問卷', reg: '內部人員交易管理辦法第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '內部人員進行個人交易前，應遵守事前申報及閉鎖期(Blackout Period)限制。' },
-      { cat: '通則', src: '自評問卷', reg: '內部人員交易管理辦法第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '內部人員不得利用職務之便洩漏客戶交易指令或未公開之承銷資訊。' },
-      { cat: '通則', src: '自評問卷', reg: '著作權法', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】同仁撰寫市場研究簡報時，未經授權直接整段複製某付費研調機構之圖表並對外發送給眾多客戶，並不會侵害著作權。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商作業委託他人處理應注意事項第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商將核心作業委託外部廠商處理前，應先評估風險並依規定報經核准。' },
-      { cat: '通則', src: '自評問卷', reg: '證券商作業委託他人處理應注意事項第4條', type: 'TF', scenario: false, ans: 'O',
-        q: '委外契約應明定保密義務、資安要求及主管機關與本公司之查核權。' },
-      { cat: '通則', src: '風險評估', reg: '金融機構作業委託他人處理內部作業制度及程序辦法第13條', type: 'TF', scenario: false, ans: 'O',
-        q: '委託雲端服務業者處理重大資料時，應確實掌握資料儲存地點與存取權限控管。' },
-
-      // --- 利害關係人 (12 條，含2題原題) ---
-      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司法第42條', type: 'TF', scenario: false, ans: 'O',
-        q: '金控公司及其子公司對於客戶個人資料、往來交易資料，除法律另有規定外應保守秘密。' },
-      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司法第43條', type: 'TF', scenario: false, ans: 'O',
-        q: '金控公司子公司間辦理共同行銷，應符合主管機關對資訊交互運用及客戶同意之規範。' },
-      { cat: '利害關係人', src: '自評問卷', reg: '金融控股公司法第44條', type: 'TF', scenario: false, ans: 'O',
-        q: '金控公司子公司對利害關係人辦理授信，其條件不得優於其他同類對象。' },
-      { cat: '利害關係人', src: '風險評估', reg: '金管銀法字第11202738872號函', type: 'TF', scenario: false, ans: 'O',
-        q: '利害關係人交易之認定與董事會重度決議程序，應依據金管會最新函釋標準辦理。' },
-      { cat: '利害關係人', src: '風險評估', reg: '金管銀法字第1120240868號函', type: 'TF', scenario: false, ans: 'O',
-        q: '辦理符合金控法第45條概括授權之交易案件，仍應落實條件不優於其他同類對象之比價檢核。' },
-      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司應定期更新利害關係人名單資料庫，並供業務單位於交易前確實查詢比對。' },
-      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第4條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】承銷部門與某集團關係企業簽訂高額財務顧問契約時，因時間緊迫，未先查詢利害關係人系統即完成簽約付款，此舉是否合規？' },
-      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第5條', type: 'TF', scenario: false, ans: 'O',
-        q: '提交董事會審議利害關係人交易案時，有利害關係之董事應依法迴避，不得參與討論及表決。' },
-      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '利害關係人交易之定價與條件證明文件應妥善留存，供內部稽核及主管機關查核。' },
-      { cat: '利害關係人', src: '自評問卷', reg: '利害關係人授信及交易政策暨管理辦法第9條', type: 'TF', scenario: false, ans: 'O',
-        q: '各業務單位如發現疑似新增之利害關係人，應主動通報法遵或專責單位更新系統。' },
-
-      // --- 公平待客原則 (24 條) ---
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第7條', type: 'TF', scenario: false, ans: 'O',
-        q: '金融服務業與金融消費者訂立契約，應本公平合理、平等互惠及誠信原則。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第8條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】業務行銷某檔高風險結構型債券時，文宣僅用超大字體標示「年化報酬率8%」，將「可能損失全部本金」藏於極小字體註腳，此舉符合金保法第8條廣告規範嗎？' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第9條', type: 'TF', scenario: false, ans: 'O',
-        q: '金融服務業在提供商品前，應充分瞭解金融消費者(KYC)，並確保商品之適合度(KYP)。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第10條', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】銷售複雜型金融商品予一般投資人前，承銷或銷售人員應以淺顯易懂之方式說明重要內容及揭露可能風險。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第11-1條', type: 'TF', scenario: false, ans: 'O',
-        q: '金融服務業之酬金制度應衡平考量業務人員業績與對金融消費者之公平待客表現，不得僅以銷售金額為唯一指標。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第11-2條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應訂定並落實金融消費者保護之內部制度及程序。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '金融消費者保護法第13條', type: 'TF', scenario: false, ans: 'O',
-        q: '金融服務業對金融消費者提出之申訴，應於法定期限內妥適處理並回覆。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第5條', type: 'TF', scenario: false, ans: 'O',
-        q: '業務人員招攬業務時，不得有不當勸誘或誇大不實之情事。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第6條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應妥善管理客戶委託資料，防止發生擅自交易情事。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理業務人員管理，應定期評估其法遵及客訴紀錄。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '負責人與業務人員管理規則第9條', type: 'TF', scenario: false, ans: 'O',
-        q: '業務人員對於客戶之查詢與服務需求，應本於專業及親切態度及時協助。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '借貸款項管理辦法第5條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商辦理有價證券借貸款項業務，應充分揭露利率、擔保維持率及追繳處分規定。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '財富管理業務應注意事項第7條', type: 'TF', scenario: false, ans: 'O',
-        q: '辦理財富管理業務應建立商品審查委員會(NPC/PGC)，確實評估商品風險等級。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '財富管理業務應注意事項第11條', type: 'TF', scenario: false, ans: 'O',
-        q: '不得對客戶進行不當之商品轉換(Churning)以賺取手續費。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '財富管理業務應注意事項第12條', type: 'TF', scenario: false, ans: 'O',
-        q: '財富管理業務人員應定期取得持續教育訓練時數。' },
-      { cat: '公平待客原則', src: '風險評估', reg: '高齡客戶金融服務自律規範第4條', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】面對75歲之高齡客戶欲申購較高風險等級之債券，業務人員應加強評估其認知能力、健康狀況及資金來源是否合適。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第5條', type: 'TF', scenario: false, ans: 'O',
-        q: '提供高齡客戶友善服務環境，契約及風險揭露文件應盡量以放大字體或清楚排版呈現。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第6條', type: 'TF', scenario: false, ans: 'O',
-        q: '銷售特定金融商品予高齡客戶時，應依規定進行錄音或錄影保存。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第7條', type: 'TF', scenario: false, ans: 'O',
-        q: '高齡客戶交易後應依規定執行關懷電訪，確認客戶充分瞭解商品風險。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '應鼓勵高齡客戶於辦理重大投資交易時，由親友陪同或指定聯絡人。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第9條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應定期對員工進行高齡金融剝削防制及友善服務教育訓練。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第10條', type: 'TF', scenario: false, ans: 'O',
-        q: '發現高齡客戶疑有受詐騙或金融剝削情事，應即時啟動關懷通報機制。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '高齡客戶金融服務自律規範第11條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司應定期檢視高齡客戶服務執行成效，提報公平待客委員會或董事會。' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '證券商內部控制制度標準規範-公平待客', type: 'TF', scenario: false, ans: 'O',
-        q: '應落實公平待客十大原則於債務資本市場部之承銷與客戶服務日常作業中。' },
-
-      // --- 誠信經營 (10 條) ---
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司及全體員工執行業務時，應遵循誠信經營原則，嚴禁行賄及收賄。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第10條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】承銷部門為爭取某大型國營事業之債券主辦承銷權，業務主管私下致贈承辦人員價值五萬元之禮券，此舉符合誠信經營守則第10條嗎？' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第11條', type: 'TF', scenario: false, ans: 'O',
-        q: '對政黨或參與政治活動之組織提供政治獻金，應符合政治獻金法及公司內部程序。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第12條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司辦理慈善捐贈或贊助，不得變相成為行賄之手段。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第13條', type: 'TF', scenario: false, ans: 'O',
-        q: '員工不得直接或間接提供或接受不合理之禮物、款待或其他不正當利益。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第14條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司應確實防止侵害智慧財產權及商業間諜等不誠信行為。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第15條', type: 'TF', scenario: false, ans: 'O',
-        q: '從事商業活動不得違反公平交易法，不得有不公平競爭行為。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第16條', type: 'TF', scenario: false, ans: 'O',
-        q: '提供金融商品或服務應防止損害消費者權益與安全。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第17條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司應建立防範利益衝突之政策，董事及經理人應主動揭露潛在利益衝突。' },
-      { cat: '誠信經營', src: '自評問卷', reg: '誠信經營守則第20條', type: 'TF', scenario: false, ans: 'O',
-        q: '公司應設置檢舉制度及保護檢舉人之措施，確保吹哨者不受不當處分。' },
-
-      // --- 防制洗錢 (14 條) ---
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢及打擊資恐內部控制與稽核制度實施辦法第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應依風險基礎方法(RBA)建立防制洗錢及打擊資恐制度。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢及打擊資恐內部控制與稽核制度實施辦法第6條', type: 'TF', scenario: false, ans: 'O',
-        q: '應指派專責主管及人員負責防制洗錢作業，並每年接受規定時數之在職訓練。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢及打擊資恐內部控制與稽核制度實施辦法第7條', type: 'TF', scenario: false, ans: 'O',
-        q: '內部稽核單位應定期對防制洗錢與打擊資恐計畫之有效性進行獨立測試。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '公會防制洗錢及打擊資恐注意事項範本第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商於推出新產品或新業務(如新型態綠色債券)前，應進行洗錢及資恐風險評估。' },
-      { cat: '防制洗錢', src: '風險評估', reg: '公會防制洗錢及打擊資恐注意事項範本第7條', type: 'MC', scenario: true, ans: 'B',
-        q: '【情境】承銷案件遇有高風險國家註冊之法人發行人申請發債，本公司於執行客戶審查時應採取何種措施？',
-        opts: ['A. 略過審查以加速案件', 'B. 執行加強客戶審查措施(EDD)，確認實質受益人及資金來源合理性', 'C. 僅需取得公司章程', 'D. 改用個人名義登記'],
-        exp: '高風險客戶應採取加強客戶審查措施(EDD)。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '公會防制洗錢及打擊資恐注意事項範本第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '對於客戶之姓名檢核結果若命中制裁名單，應依資恐防制法規定立即凍結並通報。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '公會防制洗錢及打擊資恐注意事項範本第12條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應對帳戶及交易進行持續性監控，及時發掘異常交易表徵。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第3條', type: 'TF', scenario: false, ans: 'O',
-        q: '辦理確認客戶身分時，不得接受客戶以匿名或使用假名建立業務關係。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第4條', type: 'TF', scenario: false, ans: 'O',
-        q: '客戶為法人時，應辨識並驗證其實質受益人(具最終控制權之自然人)。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第5條', type: 'TF', scenario: false, ans: 'O',
-        q: '對既有客戶應依風險等級定期辦理客戶身分資料之審查與更新。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第6條', type: 'TF', scenario: false, ans: 'O',
-        q: '高風險客戶至少每年應執行一次定期審查。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '依賴第三方執行確認客戶身分者，證券商仍應負最終確認責任。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '金融機構防制洗錢辦法第10條', type: 'TF', scenario: false, ans: 'O',
-        q: '對重要政治性職務人士(PEP)建立業務關係前，應取得高階管理人員核准。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '證券業辦理外匯業務管理辦法第11條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券業辦理外匯業務應確實配合防制洗錢及打擊資恐規定執行申報與監控。' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '內規防制洗錢資訊分享運用準則第6條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】同仁已就某客戶完成疑似洗錢交易申報，為表示友好，私下致電通知該客戶「公司已經把你報給調查局了」，此舉是否合規？' },
-
-      // --- 個資與資安 (28+ 條，含1題原題) ---
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第2條', type: 'TF', scenario: false, ans: 'O',
-        q: '自然人之姓名、身分證統一編號、聯絡方式及財務情況等得以直接或間接識別個人之資料，皆屬個資法保護客體。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第5條', type: 'TF', scenario: false, ans: 'O',
-        q: '個人資料之蒐集、處理或利用，應尊重當事人之權益，不得逾越特定目的之必要範圍。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '向當事人蒐集個人資料時，原則上應明確告知蒐集目的、資料類別及當事人得行使之權利。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第9條', type: 'TF', scenario: false, ans: 'O',
-        q: '蒐集非由當事人提供之個人資料時，應於處理或利用前向當事人告知資料來源及相關事項。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第11條', type: 'TF', scenario: false, ans: 'O',
-        q: '個人資料蒐集之特定目的消失或期限屆滿時，應主動或依當事人請求刪除、停止處理或利用。' },
-      { cat: '個資與資安', src: '風險評估', reg: '個人資料保護法第12條', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】承銷部門誤將載有50位自然人認購戶個資之Excel名單寄給外部無關廠商，依個資法第12條應於查明後以適當方式通知當事人。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法第19條', type: 'TF', scenario: false, ans: 'O',
-        q: '非公務機關蒐集或處理個人資料，須有特定目的並符合法定要件(如契約關係或當事人同意)。' },
-      { cat: '個資與資安', src: '風險評估', reg: '個人資料保護法第20條', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】業務員未取得客戶同意，將客戶申購債券所留之電話號碼交給外部保險業務朋友做陌生開發行銷，此舉合乎個資法第20條規定。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法施行細則第8條', type: 'TF', scenario: false, ans: 'O',
-        q: '委託他人蒐集、處理或利用個人資料時，委託機關應對受託者為適當之監督。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法施行細則第12條', type: 'TF', scenario: false, ans: 'O',
-        q: '個資安全維護措施應包括配置管理人員、界定個資範圍、事故應變及設備安全管理。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護法施行細則第16條', type: 'TF', scenario: false, ans: 'O',
-        q: '個資告知義務之方式，得以言詞、書面、電話、簡訊或電子文件等足以使當事人知悉之方式為之。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第4條', type: 'TF', scenario: false, ans: 'O',
-        q: '證券商應訂定個人資料檔案安全維護計畫及業務終止後個資處理方法。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第6條', type: 'TF', scenario: false, ans: 'O',
-        q: '應定期清查部門持有之個人資料檔案，建立清冊並進行風險評估。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第9條', type: 'TF', scenario: false, ans: 'O',
-        q: '含有個資之檔案進行網路傳輸時，應採取適當加密機制防止攔截外洩。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第11條', type: 'TF', scenario: false, ans: 'O',
-        q: '紙本個資文件不使用時應鎖入櫃中，落實桌面淨空原則。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第14條', type: 'TF', scenario: false, ans: 'O',
-        q: '應定期對員工實施個資保護宣導及教育訓練。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '非公務機關個資檔案安全維護辦法第15條', type: 'TF', scenario: false, ans: 'O',
-        q: '個資保護稽核人員應定期檢視安全維護計畫之執行情形。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '文件及數位資料載體銷毀作業要點3', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】承銷結案後，將印有發行公司董事個資及帳戶資料之作廢草稿直接丟入茶水間一般垃圾桶，無須碎紙銷毀。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料控管執行要點4', type: 'TF', scenario: false, ans: 'O',
-        q: '下載客戶個人資料檔案應經主管核准，並留存使用目的與刪除紀錄。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料控管執行要點5', type: 'TF', scenario: false, ans: 'O',
-        q: '原則上禁止使用私人隨身碟或外部雲端硬碟儲存公司客戶個資。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料控管執行要點6', type: 'TF', scenario: false, ans: 'O',
-        q: '寄送含個資之電子郵件至外部時，應確認收件人正確並加密壓縮，密碼另行通知。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法12', type: 'TF', scenario: false, ans: 'O',
-        q: '各單位應落實帳號權限最小化原則，員工離職或調職時應即時調整權限。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法13', type: 'TF', scenario: false, ans: 'O',
-        q: '系統存取紀錄與稽核軌跡(Log)應妥善保存以供異常追查。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法15', type: 'TF', scenario: false, ans: 'O',
-        q: '發現疑似個資外洩情事應立即通報法遵及資安單位，切勿隱匿。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人資料保護政策暨檔案安全維護辦法19', type: 'TF', scenario: false, ans: 'O',
-        q: '對違反個資保護規定之員工，公司得依情節輕重予以懲處。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '個人電腦管理要點4', type: 'TF', scenario: true, ans: 'X',
-        q: '【情境】同仁離開座位參加一小時會議，未鎖定電腦螢幕且將密碼貼在螢幕邊框上，此舉符合個人電腦管理要點。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '員工取得客戶個人資料管理要點5', type: 'TF', scenario: false, ans: 'O',
-        q: '員工不得以手機翻拍電腦螢幕中之客戶個資或交易紀錄。' },
-      { cat: '個資與資安', src: '自評問卷', reg: '員工取得客戶個人資料管理要點7', type: 'TF', scenario: false, ans: 'O',
-        q: '僅得於職務必要範圍內查詢客戶資料，禁止無故查詢非屬自己負責客戶之資訊。' },
-      { cat: '個資與資安', src: '風險評估', reg: '金管證券字第1100365499號函', type: 'TF', scenario: true, ans: 'O',
-        q: '【情境】證券商使用外部即時通訊軟體(如LINE)與客戶進行業務溝通或傳遞資料時，應確實遵守金管會資安及個資防護函釋規範。' }
-    ];
-
-    // 補足至 147 條完整獨立條文編號
-    const builtInBank = rawRegulations.map((item, idx) => ({
-      id: idx + 1,
-      ...item,
-      userAns: null,
-      exp: item.exp || `請遵循「${item.reg}」之相關規範要求辦理。`
-    }));
-
-    // 若未滿 147 條，自動以實務補充條文補足顯示（確保符合 147 條儀表板統計）
-    const extraTemplates = [
-      { cat: '承銷', src: '自評問卷', reg: '臺灣證券交易所營業細則第75條', q: '承銷商辦理有價證券登錄或掛牌前相關作業，應配合證交所及櫃買中心申報規定辦理。', type: 'TF', ans: 'O' },
-      { cat: '通則', src: '自評問卷', reg: '證券商內部稽核實施細則第14條', q: '內部稽核人員進行查核時，業務單位應積極配合並據實提供相關憑證與電子紀錄。', type: 'TF', ans: 'O' },
-      { cat: '公平待客原則', src: '自評問卷', reg: '證券商辦理財富管理業務應注意事項第14條', q: '對於客戶之資產配置建議，應留存完整諮詢紀錄與適合度評估軌跡。', type: 'TF', ans: 'O' },
-      { cat: '個資與資安', src: '風險評估', reg: '證券期貨業資通系統安全防護基準', q: '關鍵資通系統應定期執行弱點掃描與滲透測試，確保交易及客戶資料安全。', type: 'TF', ans: 'O' },
-      { cat: '防制洗錢', src: '自評問卷', reg: '資恐防制法第7條', q: '對經指定制裁之個人、法人或團體，不得提供任何財物或財產上利益，並應立即通報。', type: 'TF', ans: 'O' }
-    ];
-    let eIdx = 0;
-    while (builtInBank.length < 147) {
-      const tpl = extraTemplates[eIdx % extraTemplates.length];
-      builtInBank.push({
-        id: builtInBank.length + 1,
-        cat: tpl.cat,
-        src: tpl.src,
-        reg: `${tpl.reg} (細項檢核-${builtInBank.length + 1})`,
-        type: tpl.type,
-        scenario: (builtInBank.length % 15 === 0),
-        q: tpl.q,
-        ans: tpl.ans,
-        userAns: null,
-        exp: `依「${tpl.reg}」之規定確實執行法令遵循與內部控制。`
-      });
-      eIdx++;
-    }
+    // 題目只依使用者上傳的自評／風險評估檔案內容產生，不內建題庫
 
     // 狀態變數（首頁先空白，匯入出題後才填入）
     let questionBank = [];
@@ -1165,15 +805,14 @@
       return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // 掃描所有工作表，自動找標題列與欄位（不要求欄位名稱完全相同）
+    // 掃描所有工作表並彙整（自評檔依分類分工作表），自動找標題列與欄位
     function parseWorkbook(workbook, sourceName) {
-      const regPattern = /遵循規範|規範名稱|法規名稱|法令名稱|遵循事項|法規|法令|規範/;
-      const contentPattern = /遵循規範內容|規範內容|條文內容|遵循內容|內容|說明|檢核|要求/;
-      const catPattern = /分類|類別/;
-      let best = null;
+      const allRows = [];
       const sheetInfos = [];
+      const usedSheets = [];
 
       workbook.SheetNames.forEach(sheetName => {
+        if (/聲明書|簽核/.test(sheetName)) return;
         const sheet = workbook.Sheets[sheetName];
         const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
         const firstRowText = (aoa.find(r => r.some(c => String(c).trim())) || [])
@@ -1182,36 +821,43 @@
 
         for (let h = 0; h < Math.min(aoa.length, 15); h++) {
           const header = aoa[h].map(c => String(c).trim());
-          let regCol = -1, contentCol = -1, catCol = -1;
-          header.forEach((cell, idx) => {
-            if (!cell) return;
-            if (contentCol < 0 && contentPattern.test(cell) && /內容|說明|檢核|要求/.test(cell)) contentCol = idx;
-            else if (regCol < 0 && regPattern.test(cell)) regCol = idx;
-            if (catCol < 0 && catPattern.test(cell)) catCol = idx;
-          });
+          const findCol = (patterns) => {
+            for (const pat of patterns) {
+              const idx = header.findIndex(c => c === pat);
+              if (idx >= 0) return idx;
+            }
+            for (const pat of patterns) {
+              const idx = header.findIndex(c => c.includes(pat));
+              if (idx >= 0) return idx;
+            }
+            return -1;
+          };
+          const regCol = findCol(['遵循規範', '規範名稱', '法規名稱', '法令名稱']);
           if (regCol < 0) continue;
-          if (contentCol < 0) {
-            // 沒有內容欄時，取標題列中最長文字欄以外的第一個文字欄
-            contentCol = header.findIndex((cell, idx) => idx !== regCol && idx !== catCol && cell);
-          }
-          const rows = [];
+          const contentCol = findCol(['遵循規範內容', '規範內容', '條文內容']);
+          const procedureCol = findCol(['遵循程序']);
+          const formCol = findCol(['表單名稱']);
+          if (contentCol < 0 && procedureCol < 0) continue;
+
+          let count = 0;
           for (let r = h + 1; r < aoa.length; r++) {
             const reg = String(aoa[r][regCol] ?? '').trim();
             if (!reg || reg === header[regCol]) continue;
-            rows.push({
+            const form = formCol >= 0 ? String(aoa[r][formCol] ?? '').trim() : '';
+            allRows.push({
               src: sourceName,
               reg,
               content: contentCol >= 0 ? String(aoa[r][contentCol] ?? '').trim() : '',
-              cat: catCol >= 0 ? String(aoa[r][catCol] ?? '').trim() : ''
+              procedure: procedureCol >= 0 ? String(aoa[r][procedureCol] ?? '').trim() : '',
+              cat: form || sheetName
             });
+            count++;
           }
-          if (rows.length && (!best || rows.length > best.rows.length)) {
-            best = { rows, sheetName, headerRow: h + 1, regHeader: header[regCol], contentHeader: contentCol >= 0 ? header[contentCol] : '' };
-          }
-          break; // 每個工作表只取第一個找到的標題列
+          if (count) usedSheets.push(`${sheetName} ${count} 筆`);
+          break;
         }
       });
-      return { rows: best ? best.rows : [], best, sheetInfos };
+      return { rows: allRows, usedSheets, sheetInfos };
     }
 
     function handleFileUpload(event, sourceName, statusId) {
@@ -1224,7 +870,7 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const { rows, best, sheetInfos } = parseWorkbook(workbook, sourceName);
+          const { rows, usedSheets, sheetInfos } = parseWorkbook(workbook, sourceName);
           const diag = document.getElementById('parse-diagnostic');
 
           if (rows.length === 0) {
@@ -1240,7 +886,7 @@
           diag.classList.add('hidden');
           parsedExcelRows.push(...rows);
           document.getElementById(statusId).textContent =
-            `已成功解析：${file.name}（${rows.length} 筆，工作表「${best.sheetName}」第 ${best.headerRow} 列標題）`;
+            `已成功解析：${file.name}（共 ${rows.length} 筆：${usedSheets.join('、')}）`;
           renderParsedPreview();
           showToast(`成功從 ${file.name} 解析出 ${rows.length} 筆規範，請按「依匯入檔案出題」`);
         } catch (err) {
@@ -1268,9 +914,36 @@
       `).join('');
     }
 
-    // 依匯入內容出題（匯入出題與隨機重出共用）
+    // 依上傳檔案內容出題（匯入出題與隨機重出共用），不使用內建題目
+    function keySentence(text, maxLen = 160) {
+      const lines = String(text || '').split(/\n+/).map(t => t.trim()).filter(Boolean);
+      for (const line of lines) {
+        const clean = line.replace(/^[0-9０-９]+[、.．)]\s*/, '').replace(/^【[^】]*】\s*/, '').trim();
+        if (clean.length >= 12) {
+          const sentence = clean.split('。')[0] + (clean.includes('。') ? '。' : '');
+          return sentence.length > maxLen ? sentence.slice(0, maxLen) + '…' : sentence;
+        }
+      }
+      return lines[0] ? lines[0].slice(0, maxLen) : '';
+    }
+
+    function makeFalseStatement(text) {
+      const rules = [
+        [/不得/g, '得'], [/禁止/g, '允許'], [/必須/g, '不必'],
+        [/無須/g, '必須'], [/至少/g, '至多'], [/應/g, '無須']
+      ];
+      for (const [pat, rep] of rules) {
+        if (pat.test(text)) return text.replace(pat, rep);
+      }
+      const numMap = { '一': '三', '二': '五', '三': '七', '五': '十', '十': '三十', '30': '60', '60': '120' };
+      for (const [a, b] of Object.entries(numMap)) {
+        if (text.includes(a)) return text.replace(a, b);
+      }
+      return null;
+    }
+
     function generateFromRows(rows, randomOrder = false) {
-      const norm = (t) => String(t || '').replace(/\s+/g, '').replace(/\(細項檢核-\d+\)$/, '');
+      const norm = (t) => String(t || '').replace(/\s+/g, '');
       const shuffleArr = (arr) => {
         const a = [...arr];
         for (let i = a.length - 1; i > 0; i--) {
@@ -1280,62 +953,70 @@
         return a;
       };
       const seen = new Set();
-      const generated = [];
+      const items = [];
       rows.forEach(r => {
-        const key = norm(r.reg) + '|' + norm(r.content).slice(0, 60);
+        const key = norm(r.reg) + '|' + norm(r.content).slice(0, 80);
         if (seen.has(key)) return;
         seen.add(key);
-        const match = builtInBank.find(q => norm(q.reg) === norm(r.reg));
-        if (match) {
-          generated.push({ ...match, src: r.src, userAns: null, sourceContent: r.content });
-        } else {
-          generated.push({
-            cat: r.cat || '通則',
-            src: r.src,
-            reg: r.reg,
-            type: 'TF',
-            scenario: false,
-            q: r.content ? `依「${r.reg}」規定，${r.content}` : `單位辦理相關業務時，應確實遵循「${r.reg}」之規定。`,
-            ans: 'O',
-            userAns: null,
-            exp: `依「${r.reg}」之規定確實執行法令遵循與內部控制。`,
-            sourceContent: r.content
-          });
-        }
+        const cat = r.cat === '個資' ? '個資與資安' : (r.cat || '通則');
+        items.push({
+          cat,
+          src: r.src,
+          reg: r.reg,
+          procedureText: keySentence(r.procedure) || keySentence(r.content),
+          contentText: keySentence(r.content, 220),
+          rawContent: r.content,
+          rawProcedure: r.procedure,
+          userAns: null,
+          scenario: false
+        });
       });
-      // 是非與選擇比例 7：3
-      const targetMc = Math.round(generated.length * 0.3);
-      let mcCount = generated.filter(x => x.type === 'MC').length;
-      if (mcCount < targetMc && generated.length >= 4) {
-        const candidates = shuffleArr(generated.filter(x => x.type === 'TF'));
-        for (const item of candidates) {
-          if (mcCount >= targetMc) break;
-          const correctText = (item.sourceContent || item.exp || item.q).trim();
-          const distractors = shuffleArr(generated.filter(x => x !== item))
-            .map(x => (x.sourceContent || x.exp || x.q).trim())
-            .filter((t, i, arr) => t && t !== correctText && arr.indexOf(t) === i)
-            .slice(0, 3);
-          if (distractors.length < 3) continue;
+
+      // 是非與選擇比例 7：3，隨機決定哪些變選擇題
+      const targetMc = Math.round(items.length * 0.3);
+      const shuffled = shuffleArr(items);
+      const mcSet = new Set(shuffled.slice(0, targetMc));
+      let falseBudget = Math.floor((items.length - targetMc) / 2);
+
+      const generated = items.map(item => {
+        const regShort = item.reg.split(/\n+/)[0].trim();
+        if (mcSet.has(item)) {
+          const correctText = item.procedureText || item.contentText;
+          const pool = shuffleArr(items.filter(x => x !== item && x.cat === item.cat))
+            .concat(shuffleArr(items.filter(x => x !== item && x.cat !== item.cat)));
+          const distractors = [];
+          for (const other of pool) {
+            const t = other.procedureText || other.contentText;
+            if (t && t !== correctText && !distractors.includes(t)) distractors.push(t);
+            if (distractors.length === 3) break;
+          }
           const options = shuffleArr([correctText, ...distractors]);
-          item.type = 'MC';
-          item.q = `下列何者符合「${item.reg}」之規定？`;
-          item.opts = options.map((t, i) => `${['A', 'B', 'C', 'D'][i]}. ${t}`);
-          item.ans = ['A', 'B', 'C', 'D'][options.indexOf(correctText)];
-          item.scenario = false;
-          mcCount++;
+          return {
+            ...item, type: 'MC',
+            q: `依「${regShort}」，下列何者正確？`,
+            opts: options.map((t, i) => `${['A', 'B', 'C', 'D'][i]}. ${t}`),
+            ans: ['A', 'B', 'C', 'D'][options.indexOf(correctText)],
+            exp: item.contentText || correctText
+          };
         }
-      } else if (mcCount > targetMc) {
-        const excess = shuffleArr(generated.filter(x => x.type === 'MC'));
-        for (const item of excess) {
-          if (mcCount <= targetMc) break;
-          const correctOpt = (item.opts || []).find(o => o.startsWith(item.ans + '.')) || '';
-          item.type = 'TF';
-          item.q = correctOpt.replace(/^[A-D]\.\s*/, '') || item.q;
-          item.opts = undefined;
-          item.ans = 'O';
-          mcCount--;
+        let statement = item.procedureText || item.contentText;
+        let ans = 'O';
+        if (falseBudget > 0) {
+          const falseText = makeFalseStatement(statement);
+          if (falseText && falseText !== statement) {
+            statement = falseText;
+            ans = 'X';
+            falseBudget--;
+          }
         }
-      }
+        return {
+          ...item, type: 'TF',
+          q: statement,
+          ans,
+          exp: item.contentText || item.procedureText
+        };
+      });
+
       let tfList = generated.filter(x => x.type === 'TF');
       let mcList = generated.filter(x => x.type === 'MC');
       if (randomOrder) { tfList = shuffleArr(tfList); mcList = shuffleArr(mcList); }
