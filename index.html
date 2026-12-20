@@ -952,23 +952,33 @@
         }
         return a;
       };
+      // 一條法規一題：拆開「遵循規範」欄位內的多條法規，跨檔案去重
+      const sentencePool = (text) => String(text || '').split(/\n+/)
+        .map(t => t.trim().replace(/^[0-9０-９]+[、.．)]\s*/, '').replace(/^【[^】]*】\s*/, ''))
+        .filter(t => t.length >= 12)
+        .map(t => { const sen = t.split('。')[0] + (t.includes('。') ? '。' : ''); return sen.length > 160 ? sen.slice(0, 160) + '…' : sen; });
       const seen = new Set();
       const items = [];
       rows.forEach(r => {
-        const key = norm(r.reg) + '|' + norm(r.content).slice(0, 80);
-        if (seen.has(key)) return;
-        seen.add(key);
         const cat = r.cat === '個資' ? '個資與資安' : (r.cat || '通則');
-        items.push({
-          cat,
-          src: r.src,
-          reg: r.reg,
-          procedureText: keySentence(r.procedure) || keySentence(r.content),
-          contentText: keySentence(r.content, 220),
-          rawContent: r.content,
-          rawProcedure: r.procedure,
-          userAns: null,
-          scenario: false
+        const procPool = sentencePool(r.procedure);
+        const contentPool = sentencePool(r.content);
+        const regs = String(r.reg || '').split(/\n+/).map(t => t.trim()).filter(Boolean);
+        regs.forEach((reg, idx) => {
+          const key = norm(reg);
+          if (seen.has(key)) return;
+          seen.add(key);
+          items.push({
+            cat,
+            src: r.src,
+            reg,
+            procedureText: procPool.length ? procPool[idx % procPool.length] : keySentence(r.content),
+            contentText: contentPool.length ? contentPool[idx % contentPool.length] : keySentence(r.content, 220),
+            rawContent: r.content,
+            rawProcedure: r.procedure,
+            userAns: null,
+            scenario: false
+          });
         });
       });
 
@@ -1011,7 +1021,7 @@
         }
         return {
           ...item, type: 'TF',
-          q: statement,
+          q: `依「${regShort}」，${statement}`,
           ans,
           exp: item.contentText || item.procedureText
         };
