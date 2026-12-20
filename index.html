@@ -143,7 +143,7 @@
       body { padding-bottom: 78px; }
       #back-to-top { display: none; }
       #mobile-bar {
-        display: grid; grid-template-columns: repeat(4, 1fr);
+        display: grid; grid-template-columns: repeat(5, 1fr);
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
         background: #112240; color: #fff;
         padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
@@ -276,9 +276,13 @@
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition border border-slate-300">
             <i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>
           </button>
-          <button onclick="exportToExcel()"
+          <button onclick="exportExamFile()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shadow-sm">
-            <i class="fa-solid fa-file-arrow-down"></i> 下載題目＋答案（2檔）
+            <i class="fa-solid fa-file-arrow-down"></i> 下載題目版
+          </button>
+          <button onclick="exportAnswerFile()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition shadow-sm">
+            <i class="fa-solid fa-file-arrow-down"></i> 下載答案與來源法規版
           </button>
           <button onclick="window.print()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-900 text-sm font-bold transition shadow-sm">
@@ -492,7 +496,8 @@
   <nav id="mobile-bar" class="no-print">
     <button onclick="shuffleQuestions()"><i class="fa-solid fa-shuffle"></i>隨機重出</button>
     <button onclick="toggleAnswers()"><i class="fa-regular fa-eye"></i>顯示答案</button>
-    <button onclick="exportToExcel()"><i class="fa-solid fa-file-arrow-down"></i>下載檔案</button>
+    <button onclick="exportExamFile()"><i class="fa-solid fa-file-arrow-down"></i>題目版</button>
+    <button onclick="exportAnswerFile()"><i class="fa-solid fa-file-arrow-down"></i>答案版</button>
     <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i>回頂部</button>
   </nav>
 
@@ -1273,15 +1278,21 @@
     // =========================================================================
     // 5. 匯出符合範例格式之 Excel 測驗卷
     // =========================================================================
-    function exportToExcel() {
-      if (questionBank.length === 0) { showToast('尚未出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return; }
+    function exportGuard() {
+      if (questionBank.length === 0) { showToast('尚未出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return false; }
+      return true;
+    }
+    function exportStamp() {
+      const now = new Date();
+      return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    // 檔案一：單純題目（不含答案與法規，可直接列印發卷）
+    function exportExamFile() {
+      if (!exportGuard()) return;
       try {
         const tf = questionBank.filter(x => x.type === 'TF');
         const mc = questionBank.filter(x => x.type === 'MC');
-        const now = new Date();
-        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-
-        // 檔案一：單純題目（不含答案與法規，可直接列印發卷）
         const exam = [];
         exam.push(['115年度上半年證券商及期貨商法令遵循自評測驗卷']);
         exam.push(['單位：債務資本市場部', '', '受測人員：____________', '測驗日期：____________', '得分：______']);
@@ -1298,14 +1309,25 @@
           const optsText = (item.opts || []).join('\n');
           exam.push([idx + 1, '(        )', `${item.scenario ? '[情境實例] ' : ''}${item.q}\n${optsText}`]);
         });
-        const wbExam = XLSX.utils.book_new();
-        const wsExam = XLSX.utils.aoa_to_sheet(exam);
-        wsExam['!cols'] = [{ wch: 8 }, { wch: 12 }, { wch: 100 }];
-        wsExam['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
-        XLSX.utils.book_append_sheet(wbExam, wsExam, '測驗卷');
-        XLSX.writeFile(wbExam, `115上半年法遵自評測驗-題目版-${stamp}.xlsx`);
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(exam);
+        ws['!cols'] = [{ wch: 8 }, { wch: 12 }, { wch: 100 }];
+        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
+        XLSX.utils.book_append_sheet(wb, ws, '測驗卷');
+        XLSX.writeFile(wb, `115上半年法遵自評測驗-題目版-${exportStamp()}.xlsx`);
+        showToast('已下載題目版檔案');
+      } catch (err) {
+        console.error(err);
+        showToast('下載失敗，請稍後再試', true);
+      }
+    }
 
-        // 檔案二：答案與來源法規（出題者留存）
+    // 檔案二：答案與來源法規（出題者留存）
+    function exportAnswerFile() {
+      if (!exportGuard()) return;
+      try {
+        const tf = questionBank.filter(x => x.type === 'TF');
+        const mc = questionBank.filter(x => x.type === 'MC');
         const ans = [];
         ans.push(['115年度上半年法令遵循自評測驗－答案與來源法規']);
         ans.push([]);
@@ -1314,16 +1336,13 @@
         ans.push([]);
         ans.push(['選擇題題號', '答案', '解析', '來源法規', '分類']);
         mc.forEach((item, idx) => ans.push([idx + 1, item.ans, item.exp, item.reg, item.cat]));
-        const wbAns = XLSX.utils.book_new();
-        const wsAns = XLSX.utils.aoa_to_sheet(ans);
-        wsAns['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 80 }, { wch: 42 }, { wch: 14 }];
-        wsAns['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
-        XLSX.utils.book_append_sheet(wbAns, wsAns, '答案與來源法規');
-        setTimeout(() => {
-          XLSX.writeFile(wbAns, `115上半年法遵自評測驗-答案與來源法規版-${stamp}.xlsx`);
-        }, 700);
-
-        showToast('已下載兩個檔案：題目版＋答案與來源法規版');
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(ans);
+        ws['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 80 }, { wch: 42 }, { wch: 14 }];
+        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+        XLSX.utils.book_append_sheet(wb, ws, '答案與來源法規');
+        XLSX.writeFile(wb, `115上半年法遵自評測驗-答案與來源法規版-${exportStamp()}.xlsx`);
+        showToast('已下載答案與來源法規版檔案');
       } catch (err) {
         console.error(err);
         showToast('下載失敗，請稍後再試', true);
