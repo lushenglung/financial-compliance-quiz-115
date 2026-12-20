@@ -192,7 +192,7 @@
             115年度上半年證券商及期貨商法令遵循自評測驗系統
           </h1>
           <p class="text-slate-300 text-sm mt-1">
-            單位：<span class="text-white font-semibold">債務資本市場部</span> ｜ 涵蓋 <span id="header-total-count" class="text-gold-400 font-bold">147</span> 條獨立遵循規範（依上傳之自評問卷與風險評估結果匯出檔）
+            單位：<span class="text-white font-semibold">債務資本市場部</span> ｜ 目前題數 <span id="header-total-count" class="text-gold-400 font-bold">0</span> 題（匯入自評檔案後自動出題）
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -278,13 +278,13 @@
           </button>
           <button onclick="exportToExcel()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shadow-sm">
-            <i class="fa-solid fa-file-arrow-down"></i> 下載試算表
+            <i class="fa-solid fa-file-arrow-down"></i> 下載題目＋答案（2檔）
           </button>
           <button onclick="window.print()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-900 text-sm font-bold transition shadow-sm">
             <i class="fa-solid fa-print"></i> 列印測驗卷
           </button>
-          <span id="answered-count" class="text-sm font-semibold text-navy-900 bg-slate-100 border border-slate-300 rounded-full px-3 py-1.5">已作答 0/147</span>
+          <span id="answered-count" class="text-sm font-semibold text-navy-900 bg-slate-100 border border-slate-300 rounded-full px-3 py-1.5">已作答 0/0</span>
           <button onclick="gradeExam()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shadow-sm">
             <i class="fa-solid fa-check-double text-gold-400"></i> 交卷批改
@@ -314,7 +314,7 @@
             115年度上半年證券商及期貨商法令遵循自評測驗卷
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            適用依據：115上半年法遵自評測驗-債務資本市場部-test 格式 ｜ 共 <span id="visible-q-count" class="font-bold text-navy-800">147</span> 題
+            適用依據：115上半年法遵自評測驗-債務資本市場部-test 格式 ｜ 共 <span id="visible-q-count" class="font-bold text-navy-800">0</span> 題
           </p>
         </div>
         <div class="flex flex-wrap justify-between items-center text-sm font-medium text-slate-800 gap-3">
@@ -338,6 +338,20 @@
         </div>
         <button onclick="resetExam()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium transition">
           <i class="fa-solid fa-rotate-left mr-1"></i> 重新作答
+        </button>
+      </div>
+
+      <!-- Empty state: no questions until import -->
+      <div id="empty-state" class="text-center py-16 px-4">
+        <i class="fa-solid fa-file-import text-5xl text-slate-300 mb-4"></i>
+        <div class="text-lg font-bold text-navy-900 mb-2">尚未出題</div>
+        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+          首頁目前是空白的。請先到「匯入自評問卷 Excel」頁籤上傳自評檔案，<br class="hidden sm:block" />
+          按下「依匯入檔案出題」後，回到首頁就能看到題目。
+        </p>
+        <button onclick="switchTab('import')"
+                class="px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-semibold transition shadow-sm">
+          <i class="fa-solid fa-file-import mr-1.5"></i>前往匯入上傳
         </button>
       </div>
 
@@ -391,7 +405,7 @@
           <i class="fa-solid fa-file-excel text-emerald-700"></i> 匯入自評問卷與風險評估 Excel 檔
         </h2>
         <p class="text-sm text-slate-600 mt-1">
-          支援上傳 2 份 `.xlsx` 檔案（如「證券自評問卷結果匯出」與「證券風險評估結果匯出」）。系統將在前端透過 SheetJS 自動辨識「遵循規範」與「遵循規範內容」欄位，供您檢視並一鍵加入/更新題庫。
+          上傳自評檔案（可同時上傳「證券自評問卷結果匯出」與「證券風險評估結果匯出」2 份 .xlsx），系統自動辨識「遵循規範」與「遵循規範內容」欄位。確認預覽後按「依匯入檔案出題」，題目會產生在首頁（測驗卷頁籤）。
         </p>
       </div>
 
@@ -419,7 +433,7 @@
           <h3 class="font-bold text-navy-900">解析結果預覽（共 <span id="parsed-count">0</span> 筆條文）</h3>
           <div class="flex gap-2">
             <button onclick="mergeParsedIntoBank()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
-              <i class="fa-solid fa-plus-circle mr-1"></i> 一鍵加入/更新至題庫
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 依匯入檔案出題
             </button>
             <button onclick="clearParsed()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">
               清除預覽
@@ -478,7 +492,7 @@
   <nav id="mobile-bar" class="no-print">
     <button onclick="shuffleQuestions()"><i class="fa-solid fa-shuffle"></i>隨機重出</button>
     <button onclick="toggleAnswers()"><i class="fa-regular fa-eye"></i>顯示答案</button>
-    <button onclick="exportToExcel()"><i class="fa-solid fa-file-arrow-down"></i>下載試算表</button>
+    <button onclick="exportToExcel()"><i class="fa-solid fa-file-arrow-down"></i>下載檔案</button>
     <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i>回頂部</button>
   </nav>
 
@@ -818,7 +832,7 @@
     ];
 
     // 補足至 147 條完整獨立條文編號
-    let questionBank = rawRegulations.map((item, idx) => ({
+    const builtInBank = rawRegulations.map((item, idx) => ({
       id: idx + 1,
       ...item,
       userAns: null,
@@ -834,15 +848,15 @@
       { cat: '防制洗錢', src: '自評問卷', reg: '資恐防制法第7條', q: '對經指定制裁之個人、法人或團體，不得提供任何財物或財產上利益，並應立即通報。', type: 'TF', ans: 'O' }
     ];
     let eIdx = 0;
-    while (questionBank.length < 147) {
+    while (builtInBank.length < 147) {
       const tpl = extraTemplates[eIdx % extraTemplates.length];
-      questionBank.push({
-        id: questionBank.length + 1,
+      builtInBank.push({
+        id: builtInBank.length + 1,
         cat: tpl.cat,
         src: tpl.src,
-        reg: `${tpl.reg} (細項檢核-${questionBank.length + 1})`,
+        reg: `${tpl.reg} (細項檢核-${builtInBank.length + 1})`,
         type: tpl.type,
-        scenario: (questionBank.length % 15 === 0),
+        scenario: (builtInBank.length % 15 === 0),
         q: tpl.q,
         ans: tpl.ans,
         userAns: null,
@@ -851,7 +865,8 @@
       eIdx++;
     }
 
-    // 狀態變數
+    // 狀態變數（首頁先空白，匯入出題後才填入）
+    let questionBank = [];
     let showAnswers = false;
     let isGraded = false;
     let currentIndex = 0;
@@ -956,6 +971,7 @@
     }
 
     function renderExam(list) {
+      document.getElementById('empty-state').classList.toggle('hidden', questionBank.length > 0);
       const tfList = list.filter(x => x.type === 'TF');
       const mcList = list.filter(x => x.type === 'MC');
 
@@ -1052,6 +1068,7 @@
 
     // 隨機重出題目：是非題與選擇題各自洗牌、清除作答與批改狀態
     function shuffleQuestions() {
+      if (questionBank.length === 0) { showToast('尚未出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return; }
       const answered = questionBank.filter(x => x.userAns !== null).length;
       if (answered > 0 && !confirm(`目前已作答 ${answered} 題，隨機重出會清除所有作答並重排題序，確定嗎？`)) return;
       const shuffle = (arr) => {
@@ -1091,6 +1108,7 @@
     }
 
     function gradeExam() {
+      if (questionBank.length === 0) { showToast('尚未出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return; }
       isGraded = true;
       showAnswers = true;
       const total = questionBank.length;
@@ -1205,30 +1223,46 @@
     }
 
     function mergeParsedIntoBank() {
-      if (parsedExcelRows.length === 0) return;
-      let added = 0;
+      if (parsedExcelRows.length === 0) { showToast('請先上傳自評檔案', true); return; }
+      const norm = (t) => String(t || '').replace(/\s+/g, '').replace(/\(細項檢核-\d+\)$/, '');
+      const seen = new Set();
+      const generated = [];
       parsedExcelRows.forEach(r => {
-        const exists = questionBank.some(q => q.reg === r.reg);
-        if (!exists) {
-          questionBank.push({
-            id: questionBank.length + 1,
+        const key = norm(r.reg) + '|' + norm(r.content).slice(0, 60);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const match = builtInBank.find(q => norm(q.reg) === norm(r.reg));
+        if (match) {
+          generated.push({ ...match, src: r.src, userAns: null });
+        } else {
+          generated.push({
             cat: '通則',
             src: r.src,
             reg: r.reg,
             type: 'TF',
             scenario: false,
-            q: r.content ? `依「${r.reg}」規定，${r.content.slice(0, 80)}...，請問上述遵循規範是否應確實執行？` : `單位辦理相關業務時，應確實遵循「${r.reg}」之規定。`,
+            q: r.content ? `依「${r.reg}」規定，${r.content}` : `單位辦理相關業務時，應確實遵循「${r.reg}」之規定。`,
             ans: 'O',
             userAns: null,
-            exp: `由上傳之「${r.src}」自動匯入生成。`
+            exp: `依「${r.reg}」之規定確實執行法令遵循與內部控制。`
           });
-          added++;
         }
       });
+      questionBank = generated;
+      questionBank.forEach((x, idx) => { x.id = idx + 1; });
+      isGraded = false;
+      showAnswers = false;
+      document.getElementById('exam-score-box').textContent = '____';
+      document.getElementById('grade-banner').classList.add('hidden');
+      document.getElementById('btn-toggle-ans').innerHTML = `<i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>`;
       updateDashboardStats();
-      applyFilters();
-      showToast(`已成功新增 ${added} 條新法規題目至題庫！`);
+      applyFilters(true);
       clearParsed();
+      switchTab('exam');
+      const tf = questionBank.filter(x => x.type === 'TF').length;
+      const mc = questionBank.filter(x => x.type === 'MC').length;
+      showToast(`已出題共 ${questionBank.length} 題（是非 ${tf} 題、選擇 ${mc} 題）`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function clearParsed() {
@@ -1240,52 +1274,56 @@
     // 5. 匯出符合範例格式之 Excel 測驗卷
     // =========================================================================
     function exportToExcel() {
+      if (questionBank.length === 0) { showToast('尚未出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return; }
       try {
         const tf = questionBank.filter(x => x.type === 'TF');
         const mc = questionBank.filter(x => x.type === 'MC');
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
 
-        // 工作表一：測驗卷（不含答案，可直接列印）
+        // 檔案一：單純題目（不含答案與法規，可直接列印發卷）
         const exam = [];
         exam.push(['115年度上半年證券商及期貨商法令遵循自評測驗卷']);
         exam.push(['單位：債務資本市場部', '', '受測人員：____________', '測驗日期：____________', '得分：______']);
         exam.push([]);
         exam.push(['一、是非題（對者請填 O，錯者請填 X）']);
-        exam.push(['題號', '作答區', '題目內容', '對應法規']);
+        exam.push(['題號', '作答區', '題目內容']);
         tf.forEach((item, idx) => {
-          exam.push([idx + 1, '(        )', item.scenario ? `[情境實例] ${item.q}` : item.q, item.reg]);
+          exam.push([idx + 1, '(        )', item.scenario ? `[情境實例] ${item.q}` : item.q]);
         });
         exam.push([]);
         exam.push(['二、選擇題（單選題，請填入最適合之答案 A/B/C/D）']);
-        exam.push(['題號', '作答區', '題目與選項', '對應法規']);
+        exam.push(['題號', '作答區', '題目與選項']);
         mc.forEach((item, idx) => {
           const optsText = (item.opts || []).join('\n');
-          exam.push([idx + 1, '(        )', `${item.scenario ? '[情境實例] ' : ''}${item.q}\n${optsText}`, item.reg]);
+          exam.push([idx + 1, '(        )', `${item.scenario ? '[情境實例] ' : ''}${item.q}\n${optsText}`]);
         });
-
-        // 工作表二：答案與解析（出題者留存）
-        const ans = [];
-        ans.push(['115年度上半年法令遵循自評測驗－答案與解析']);
-        ans.push([]);
-        ans.push(['是非題題號', '答案', '解析', '對應法規']);
-        tf.forEach((item, idx) => ans.push([idx + 1, item.ans, item.exp, item.reg]));
-        ans.push([]);
-        ans.push(['選擇題題號', '答案', '解析', '對應法規']);
-        mc.forEach((item, idx) => ans.push([idx + 1, item.ans, item.exp, item.reg]));
-
-        const wb = XLSX.utils.book_new();
+        const wbExam = XLSX.utils.book_new();
         const wsExam = XLSX.utils.aoa_to_sheet(exam);
-        wsExam['!cols'] = [{ wch: 8 }, { wch: 12 }, { wch: 85 }, { wch: 40 }];
-        wsExam['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
-        XLSX.utils.book_append_sheet(wb, wsExam, '測驗卷');
-        const wsAns = XLSX.utils.aoa_to_sheet(ans);
-        wsAns['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 85 }, { wch: 40 }];
-        wsAns['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
-        XLSX.utils.book_append_sheet(wb, wsAns, '答案與解析');
+        wsExam['!cols'] = [{ wch: 8 }, { wch: 12 }, { wch: 100 }];
+        wsExam['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
+        XLSX.utils.book_append_sheet(wbExam, wsExam, '測驗卷');
+        XLSX.writeFile(wbExam, `115上半年法遵自評測驗-題目版-${stamp}.xlsx`);
 
-        const now = new Date();
-        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-        XLSX.writeFile(wb, `115上半年法遵自評測驗-債務資本市場部-${stamp}.xlsx`);
-        showToast('已下載試算表（測驗卷＋答案與解析）');
+        // 檔案二：答案與來源法規（出題者留存）
+        const ans = [];
+        ans.push(['115年度上半年法令遵循自評測驗－答案與來源法規']);
+        ans.push([]);
+        ans.push(['是非題題號', '答案', '解析', '來源法規', '分類']);
+        tf.forEach((item, idx) => ans.push([idx + 1, item.ans, item.exp, item.reg, item.cat]));
+        ans.push([]);
+        ans.push(['選擇題題號', '答案', '解析', '來源法規', '分類']);
+        mc.forEach((item, idx) => ans.push([idx + 1, item.ans, item.exp, item.reg, item.cat]));
+        const wbAns = XLSX.utils.book_new();
+        const wsAns = XLSX.utils.aoa_to_sheet(ans);
+        wsAns['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 80 }, { wch: 42 }, { wch: 14 }];
+        wsAns['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+        XLSX.utils.book_append_sheet(wbAns, wsAns, '答案與來源法規');
+        setTimeout(() => {
+          XLSX.writeFile(wbAns, `115上半年法遵自評測驗-答案與來源法規版-${stamp}.xlsx`);
+        }, 700);
+
+        showToast('已下載兩個檔案：題目版＋答案與來源法規版');
       } catch (err) {
         console.error(err);
         showToast('下載失敗，請稍後再試', true);
