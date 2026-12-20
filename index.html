@@ -431,12 +431,14 @@
         </label>
       </div>
 
+      <div id="parse-diagnostic" class="hidden mb-6 p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-900 leading-relaxed"></div>
+
       <!-- Parsed Preview -->
       <div id="parsed-preview-container" class="hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h3 class="font-bold text-navy-900">解析結果預覽（共 <span id="parsed-count">0</span> 筆條文）</h3>
           <div class="flex gap-2">
-            <button onclick="mergeParsedIntoBank()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
+            <button id="btn-generate" onclick="mergeParsedIntoBank()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
               <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 依匯入檔案出題
             </button>
             <button onclick="clearParsed()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">
@@ -877,6 +879,7 @@
     let currentIndex = 0;
     let currentList = [];
     let parsedExcelRows = [];
+    let lastImportedRows = [];
 
     // =========================================================================
     // 2. 初始化與介面渲染
@@ -1071,35 +1074,18 @@
 
 
 
-    // 隨機重出題目：是非題與選擇題各自洗牌、清除作答與批改狀態
+    // 隨機重出題目：依上傳內容重新出題（重新分配是非/選擇 7：3、洗牌、清除作答）
     function shuffleQuestions() {
-      if (questionBank.length === 0) { showToast('尚未出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return; }
+      if (lastImportedRows.length === 0) { showToast('尚未匯入出題，請先到匯入頁籤上傳自評檔案', true); switchTab('import'); return; }
       const answered = questionBank.filter(x => x.userAns !== null).length;
-      if (answered > 0 && !confirm(`目前已作答 ${answered} 題，隨機重出會清除所有作答並重排題序，確定嗎？`)) return;
-      const shuffle = (arr) => {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-      };
-      questionBank = [
-        ...shuffle(questionBank.filter(x => x.type === 'TF')),
-        ...shuffle(questionBank.filter(x => x.type === 'MC'))
-      ];
-      questionBank.forEach((x, idx) => { x.id = idx + 1; x.userAns = null; });
-      isGraded = false;
-      showAnswers = false;
-      document.getElementById('exam-score-box').textContent = '____';
-      document.getElementById('grade-banner').classList.add('hidden');
-      document.getElementById('btn-toggle-ans').innerHTML = `<i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>`;
+      if (answered > 0 && !confirm(`目前已作答 ${answered} 題，隨機重出會依上傳內容重新出題並清除所有作答，確定嗎？`)) return;
+      generateFromRows(lastImportedRows, true);
       const now = new Date();
       document.getElementById('shuffle-note').textContent =
-        `題序已於 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} 隨機重出`;
-      updateDashboardStats();
-      applyFilters(true);
-      showToast('已隨機重出題目，作答已清除');
+        `已於 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} 依上傳內容隨機重出`;
+      const tf = questionBank.filter(x => x.type === 'TF').length;
+      const mc = questionBank.filter(x => x.type === 'MC').length;
+      showToast(`已隨機重出共 ${questionBank.length} 題（是非 ${tf} 題、選擇 ${mc} 題）`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1175,6 +1161,59 @@
     // =========================================================================
     // 4. SheetJS Excel 匯入與解析
     // =========================================================================
+    function escapeHtml(t) {
+      return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // 掃描所有工作表，自動找標題列與欄位（不要求欄位名稱完全相同）
+    function parseWorkbook(workbook, sourceName) {
+      const regPattern = /遵循規範|規範名稱|法規名稱|法令名稱|遵循事項|法規|法令|規範/;
+      const contentPattern = /遵循規範內容|規範內容|條文內容|遵循內容|內容|說明|檢核|要求/;
+      const catPattern = /分類|類別/;
+      let best = null;
+      const sheetInfos = [];
+
+      workbook.SheetNames.forEach(sheetName => {
+        const sheet = workbook.Sheets[sheetName];
+        const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        const firstRowText = (aoa.find(r => r.some(c => String(c).trim())) || [])
+          .map(c => String(c).trim()).filter(Boolean).slice(0, 8).join('、');
+        sheetInfos.push(`${sheetName}（${aoa.length} 列${firstRowText ? '，首列：' + firstRowText : ''}）`);
+
+        for (let h = 0; h < Math.min(aoa.length, 15); h++) {
+          const header = aoa[h].map(c => String(c).trim());
+          let regCol = -1, contentCol = -1, catCol = -1;
+          header.forEach((cell, idx) => {
+            if (!cell) return;
+            if (contentCol < 0 && contentPattern.test(cell) && /內容|說明|檢核|要求/.test(cell)) contentCol = idx;
+            else if (regCol < 0 && regPattern.test(cell)) regCol = idx;
+            if (catCol < 0 && catPattern.test(cell)) catCol = idx;
+          });
+          if (regCol < 0) continue;
+          if (contentCol < 0) {
+            // 沒有內容欄時，取標題列中最長文字欄以外的第一個文字欄
+            contentCol = header.findIndex((cell, idx) => idx !== regCol && idx !== catCol && cell);
+          }
+          const rows = [];
+          for (let r = h + 1; r < aoa.length; r++) {
+            const reg = String(aoa[r][regCol] ?? '').trim();
+            if (!reg || reg === header[regCol]) continue;
+            rows.push({
+              src: sourceName,
+              reg,
+              content: contentCol >= 0 ? String(aoa[r][contentCol] ?? '').trim() : '',
+              cat: catCol >= 0 ? String(aoa[r][catCol] ?? '').trim() : ''
+            });
+          }
+          if (rows.length && (!best || rows.length > best.rows.length)) {
+            best = { rows, sheetName, headerRow: h + 1, regHeader: header[regCol], contentHeader: contentCol >= 0 ? header[contentCol] : '' };
+          }
+          break; // 每個工作表只取第一個找到的標題列
+        }
+      });
+      return { rows: best ? best.rows : [], best, sheetInfos };
+    }
+
     function handleFileUpload(event, sourceName, statusId) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1185,26 +1224,25 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          const { rows, best, sheetInfos } = parseWorkbook(workbook, sourceName);
+          const diag = document.getElementById('parse-diagnostic');
 
-          let count = 0;
-          json.forEach(row => {
-            const reg = row['遵循規範'] || row['法規名稱'] || row['法規'] || row['規範名稱'] || '';
-            const content = row['遵循規範內容'] || row['規範內容'] || row['內容'] || row['條文內容'] || '';
-            if (reg) {
-              parsedExcelRows.push({
-                src: sourceName,
-                reg: String(reg).trim(),
-                content: String(content).trim()
-              });
-              count++;
-            }
-          });
+          if (rows.length === 0) {
+            document.getElementById(statusId).textContent = `已讀取 ${file.name}，但抓不到規範資料（0 筆）`;
+            diag.innerHTML = `<strong>抓不到資料：</strong>${escapeHtml(file.name)} 裡找不到含「遵循規範／法規」欄位的標題列。<br>` +
+              `偵測到的工作表：${escapeHtml(sheetInfos.join('；'))}<br>` +
+              `請確認檔案有標題列（例如「遵循規範」「遵循規範內容」），或把檔案傳給小川對欄位。`;
+            diag.classList.remove('hidden');
+            showToast('解析到 0 筆，請看匯入頁的說明', true);
+            return;
+          }
 
-          document.getElementById(statusId).textContent = `已成功解析：${file.name} (${count} 筆)`;
+          diag.classList.add('hidden');
+          parsedExcelRows.push(...rows);
+          document.getElementById(statusId).textContent =
+            `已成功解析：${file.name}（${rows.length} 筆，工作表「${best.sheetName}」第 ${best.headerRow} 列標題）`;
           renderParsedPreview();
-          showToast(`成功從 ${file.name} 解析出 ${count} 筆規範`);
+          showToast(`成功從 ${file.name} 解析出 ${rows.length} 筆規範，請按「依匯入檔案出題」`);
         } catch (err) {
           console.error(err);
           document.getElementById(statusId).textContent = `解析失敗，請確認檔案格式`;
@@ -1212,27 +1250,38 @@
         }
       };
       reader.readAsArrayBuffer(file);
+      event.target.value = '';
     }
 
     function renderParsedPreview() {
       const container = document.getElementById('parsed-preview-container');
       container.classList.toggle('hidden', parsedExcelRows.length === 0);
       document.getElementById('parsed-count').textContent = parsedExcelRows.length;
+      const btn = document.getElementById('btn-generate');
+      if (btn) btn.disabled = parsedExcelRows.length === 0;
       document.getElementById('parsed-tbody').innerHTML = parsedExcelRows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="p-2.5 text-xs font-semibold text-navy-700">${r.src}</td>
-          <td class="p-2.5 font-medium text-slate-800">${r.reg}</td>
-          <td class="p-2.5 text-xs text-slate-600">${r.content || '（未填寫詳細內容，請點選法規查詢）'}</td>
+          <td class="p-2.5 text-xs font-semibold text-navy-700">${escapeHtml(r.src)}</td>
+          <td class="p-2.5 font-medium text-slate-800">${escapeHtml(r.reg)}</td>
+          <td class="p-2.5 text-xs text-slate-600">${escapeHtml(r.content || '（未填寫詳細內容，請點選法規查詢）')}</td>
         </tr>
       `).join('');
     }
 
-    function mergeParsedIntoBank() {
-      if (parsedExcelRows.length === 0) { showToast('請先上傳自評檔案', true); return; }
+    // 依匯入內容出題（匯入出題與隨機重出共用）
+    function generateFromRows(rows, randomOrder = false) {
       const norm = (t) => String(t || '').replace(/\s+/g, '').replace(/\(細項檢核-\d+\)$/, '');
+      const shuffleArr = (arr) => {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
       const seen = new Set();
       const generated = [];
-      parsedExcelRows.forEach(r => {
+      rows.forEach(r => {
         const key = norm(r.reg) + '|' + norm(r.content).slice(0, 60);
         if (seen.has(key)) return;
         seen.add(key);
@@ -1241,7 +1290,7 @@
           generated.push({ ...match, src: r.src, userAns: null, sourceContent: r.content });
         } else {
           generated.push({
-            cat: '通則',
+            cat: r.cat || '通則',
             src: r.src,
             reg: r.reg,
             type: 'TF',
@@ -1256,14 +1305,6 @@
       });
       // 是非與選擇比例 7：3
       const targetMc = Math.round(generated.length * 0.3);
-      const shuffleArr = (arr) => {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-      };
       let mcCount = generated.filter(x => x.type === 'MC').length;
       if (mcCount < targetMc && generated.length >= 4) {
         const candidates = shuffleArr(generated.filter(x => x.type === 'TF'));
@@ -1295,11 +1336,10 @@
           mcCount--;
         }
       }
-      // 是非題在前、選擇題在後
-      questionBank = [
-        ...generated.filter(x => x.type === 'TF'),
-        ...generated.filter(x => x.type === 'MC')
-      ];
+      let tfList = generated.filter(x => x.type === 'TF');
+      let mcList = generated.filter(x => x.type === 'MC');
+      if (randomOrder) { tfList = shuffleArr(tfList); mcList = shuffleArr(mcList); }
+      questionBank = [...tfList, ...mcList];
       questionBank.forEach((x, idx) => { x.id = idx + 1; });
       isGraded = false;
       showAnswers = false;
@@ -1308,6 +1348,12 @@
       document.getElementById('btn-toggle-ans').innerHTML = `<i class="fa-regular fa-eye"></i> <span>顯示答案與解析</span>`;
       updateDashboardStats();
       applyFilters(true);
+    }
+
+    function mergeParsedIntoBank() {
+      if (parsedExcelRows.length === 0) { showToast('請先上傳自評檔案', true); return; }
+      lastImportedRows = [...parsedExcelRows];
+      generateFromRows(lastImportedRows, false);
       clearParsed();
       switchTab('exam');
       const tf = questionBank.filter(x => x.type === 'TF').length;
